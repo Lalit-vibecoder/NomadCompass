@@ -1,19 +1,25 @@
 package com.example.nomadcompass.ui.components
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -34,8 +40,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import android.os.Build
@@ -43,7 +55,6 @@ import android.view.WindowManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import com.example.nomadcompass.ui.theme.GlassCardBackground
 import com.example.nomadcompass.ui.theme.GlassCardBorder
@@ -335,6 +346,93 @@ fun FrostedGlassAlertDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 confirmButton()
+            }
+        }
+    }
+}
+
+/**
+ * Reusable frosted dark glass empty state card with unDraw-style illustration,
+ * title, subtitle, optional Cyan-to-Emerald primary CTA, and optional footer slot.
+ */
+@Composable
+fun GlassEmptyStateCard(
+    @DrawableRes illustrationRes: Int,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    buttonText: String? = null,
+    onButtonClick: (() -> Unit)? = null,
+    footerContent: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    val cardShape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clayShadow(
+                cornerRadius = 20.dp,
+                ambientShadowColor = Color.Black.copy(alpha = 0.35f),
+                spotShadowColor = Color.Black.copy(alpha = 0.45f),
+                blurRadius = 24.dp
+            )
+            .clip(cardShape)
+            .background(Color(0xFF0B121D).copy(alpha = 0.85f))
+            .border(1.dp, Color(0x1AFFFFFF), cardShape)
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Image(
+                painter = painterResource(id = illustrationRes),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                ),
+                color = Color.White,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp
+                ),
+                color = Color(0xFF94A3B8),
+                textAlign = TextAlign.Center
+            )
+            if (buttonText != null && onButtonClick != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                GradientPrimaryButton(
+                    onClick = onButtonClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Text(
+                        text = buttonText,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            if (footerContent != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                footerContent()
             }
         }
     }

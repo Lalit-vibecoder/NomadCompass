@@ -182,44 +182,28 @@ fun ExpensesTab(
                     )
                     if (expenses.isNotEmpty()) {
                         Text(
-                            text = "${expenses.size}",
-                            style = MaterialTheme.typography.labelMedium,
+                            text = "+ Log Expense",
+                            style = MaterialTheme.typography.labelLarge,
                             color = Primary,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .clickable { isLogSheetOpen = true }
+                                .padding(4.dp)
                         )
                     }
                 }
             }
 
-            // 3. Transactions List or Minimalist Empty State
+            // 3. Transactions List or Glassmorphic Empty State
             if (expenses.isEmpty()) {
                 item(key = "empty_expenses") {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 36.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        GradientPrimaryButton(
-                            onClick = { isLogSheetOpen = true },
-                            modifier = Modifier.wrapContentWidth(),
-                            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-                        ) {
-                            Icon(
-                                imageVector = PhosphorIcons.Plus,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Log your first expense",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                    GlassEmptyStateCard(
+                        illustrationRes = com.example.nomadcompass.R.drawable.illus_expenses,
+                        title = "No Transactions Yet",
+                        subtitle = "Log your accommodation, food, transport, and other travel costs to stay on budget offline.",
+                        buttonText = "+ Log Your First Expense",
+                        onButtonClick = { isLogSheetOpen = true }
+                    )
                 }
             } else {
                 items(expenses, key = { it.id }) { expense ->
@@ -232,26 +216,6 @@ fun ExpensesTab(
                     )
                 }
             }
-        }
-
-        // Quick-Add FAB at Bottom-Right with #FF2E63 ActionPrimary styling
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(bottom = 12.dp, end = 12.dp)
-                .size(58.dp)
-                .clip(CircleShape)
-                .background(ActionPrimary)
-                .border(1.5.dp, Color.White.copy(alpha = 0.4f), CircleShape)
-                .clickable { isLogSheetOpen = true },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = PhosphorIcons.Plus,
-                contentDescription = "Log Expense",
-                tint = Color.White,
-                modifier = Modifier.size(30.dp)
-            )
         }
     }
 

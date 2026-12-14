@@ -863,19 +863,19 @@ private fun DocsTabContent(
             // Empty State (wrapped in subtle glassmorphic ClayCard with signature gradient button)
             if (filteredAttachments.isEmpty()) {
                 item(key = "empty_state") {
-                    ClayCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        cornerRadius = 20.dp,
-                        backgroundColor = SurfaceContainerLow
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                    if (searchQuery.isNotBlank()) {
+                        ClayCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            cornerRadius = 20.dp,
+                            backgroundColor = SurfaceContainerLow
                         ) {
-                            if (searchQuery.isNotBlank()) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
                                 Icon(
                                     imageVector = PhosphorIcons.MagnifyingGlass,
                                     contentDescription = null,
@@ -901,79 +901,16 @@ private fun DocsTabContent(
                                 TextButton(onClick = { searchQuery = "" }) {
                                     Text(text = "Clear Search", color = Primary, fontWeight = FontWeight.SemiBold)
                                 }
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .size(54.dp)
-                                        .clip(CircleShape)
-                                        .background(Primary.copy(alpha = 0.15f))
-                                        .border(1.dp, Primary.copy(alpha = 0.35f), CircleShape),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = PhosphorIcons.FolderSimpleDashed,
-                                        contentDescription = null,
-                                        tint = Primary,
-                                        modifier = Modifier.size(28.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(14.dp))
-                                Text(
-                                    text = "Start Building Your Workspace",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = OnSurface,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = "Keep visas, tickets, lodging vouchers, and trip notes organized.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = OnSurfaceVariant,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 8.dp)
-                                )
-                                Spacer(modifier = Modifier.height(20.dp))
-
-                                // Signature Cyan-to-Emerald Gradient Button
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .bounceClick(scaleDown = 0.97f, onClick = onAddChoiceClick)
-                                        .clip(RoundedCornerShape(9999.dp))
-                                        .background(
-                                            brush = Brush.horizontalGradient(
-                                                colors = listOf(
-                                                    Color(0xFF06B6D4),
-                                                    Color(0xFF10B981)
-                                                )
-                                            )
-                                        )
-                                        .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(9999.dp))
-                                        .padding(vertical = 12.dp, horizontal = 20.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = PhosphorIcons.Plus,
-                                            contentDescription = null,
-                                            tint = Color.White,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "Add Document or Note",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
                             }
                         }
+                    } else {
+                        GlassEmptyStateCard(
+                            illustrationRes = com.example.nomadcompass.R.drawable.illus_docs,
+                            title = "Start Building Your Workspace",
+                            subtitle = "Keep visas, tickets, lodging vouchers, and trip notes organized.",
+                            buttonText = "+ Add Document or Note",
+                            onButtonClick = onAddChoiceClick
+                        )
                     }
                 }
             } else {
@@ -1209,91 +1146,13 @@ private fun ItineraryTabContent(
             // Timeline Items
             if (itineraryEvents.isEmpty()) {
                 item(key = "empty_itinerary") {
-                    ClayCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        cornerRadius = 20.dp,
-                        backgroundColor = SurfaceContainerLow
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(54.dp)
-                                    .clip(CircleShape)
-                                    .background(Primary.copy(alpha = 0.15f))
-                                    .border(1.dp, Primary.copy(alpha = 0.35f), CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = PhosphorIcons.Sparkle,
-                                    contentDescription = null,
-                                    tint = Primary,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(14.dp))
-                            Text(
-                                text = "Your itinerary is empty",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = OnSurface,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = "Generate a day-by-day plan with AI, import a trip using your 6-digit web sync code, or add events manually.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp),
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(modifier = Modifier.height(20.dp))
-
-                            // Primary full-width gradient button: "Generate Itinerary with AI"
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .bounceClick(scaleDown = 0.97f, onClick = onOpenExtractor)
-                                    .clip(RoundedCornerShape(9999.dp))
-                                    .background(
-                                        brush = Brush.horizontalGradient(
-                                            colors = listOf(
-                                                PrimaryContainer,
-                                                Primary.copy(alpha = 0.9f)
-                                            )
-                                        )
-                                    )
-                                    .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(9999.dp))
-                                    .padding(vertical = 12.dp, horizontal = 20.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(
-                                        imageVector = PhosphorIcons.Sparkle,
-                                        contentDescription = null,
-                                        tint = OnPrimary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Generate Itinerary with AI",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = OnPrimary,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            // Tertiary clickable text button below: "+ Add Event Manually"
+                    GlassEmptyStateCard(
+                        illustrationRes = com.example.nomadcompass.R.drawable.illus_itinerary,
+                        title = "Your itinerary is empty",
+                        subtitle = "Generate a day-by-day plan with AI or add your own flights, stays, and activities manually.",
+                        buttonText = "✦ Generate Itinerary with AI",
+                        onButtonClick = onOpenExtractor,
+                        footerContent = {
                             TextButton(
                                 onClick = onAddEventClick,
                                 modifier = Modifier.fillMaxWidth()
@@ -1306,7 +1165,7 @@ private fun ItineraryTabContent(
                                 )
                             }
                         }
-                    }
+                    )
                 }
             } else {
                 itemsIndexed(
@@ -1733,33 +1592,11 @@ private fun PackingTabContent(
 
             if (packingItems.isEmpty()) {
                 item(key = "empty_packing") {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = PhosphorIcons.SuitcaseRolling,
-                                contentDescription = null,
-                                tint = OnSurfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.size(52.dp)
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = "Packing List is Empty",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = OnSurface
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "Tap the '+' button at bottom right to add custom items.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceVariant
-                            )
-                        }
-                    }
+                    GlassEmptyStateCard(
+                        illustrationRes = com.example.nomadcompass.R.drawable.illus_packing,
+                        title = "Packing List is Empty",
+                        subtitle = "Create lists of your clothing, electronics, toiletries, and essentials so you never leave anything behind."
+                    )
                 }
             } else {
                 itemsIndexed(

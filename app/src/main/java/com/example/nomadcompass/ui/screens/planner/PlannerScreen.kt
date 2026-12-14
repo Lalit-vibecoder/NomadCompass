@@ -319,66 +319,12 @@ fun PlannerScreen(
 
             if (uiState.trips.isEmpty()) {
                 item(key = "empty_trips") {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 20.dp)
-                            .clayShadow(
-                                cornerRadius = 20.dp,
-                                ambientShadowColor = Color.Black.copy(alpha = 0.35f),
-                                spotShadowColor = Color.Black.copy(alpha = 0.45f),
-                                blurRadius = 16.dp
-                            )
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Color(0xFF0B121D).copy(alpha = 0.85f))
-                            .border(
-                                width = 1.dp,
-                                color = Color.White.copy(alpha = 0.10f),
-                                shape = RoundedCornerShape(20.dp)
-                            )
-                            .padding(horizontal = 24.dp, vertical = 36.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .clip(CircleShape)
-                                    .background(Primary.copy(alpha = 0.15f))
-                                    .border(1.dp, Primary.copy(alpha = 0.35f), CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = PhosphorIcons.AirplaneTilt,
-                                    contentDescription = null,
-                                    tint = Primary,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "No Trips Planned Yet",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                color = OnSurface
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "Map out your next destination, dates, and budget to keep your nomad travel organized.",
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontSize = 14.sp,
-                                    lineHeight = 20.sp
-                                ),
-                                color = OnSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
+                    com.example.nomadcompass.ui.components.GlassEmptyStateCard(
+                        illustrationRes = com.example.nomadcompass.R.drawable.illus_trip_planner,
+                        title = "No Trips Planned Yet",
+                        subtitle = "Map out your next destination, dates, and budget to keep your nomad travel organized.",
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp)
+                    )
                 }
             } else {
                 items(

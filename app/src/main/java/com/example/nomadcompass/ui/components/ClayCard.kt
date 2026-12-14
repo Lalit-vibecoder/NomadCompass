@@ -352,7 +352,7 @@ fun FrostedGlassAlertDialog(
 }
 
 /**
- * Reusable frosted dark glass empty state card with unDraw-style illustration,
+ * Reusable frosted glass empty state card with unDraw-style illustration,
  * title, subtitle, optional Cyan-to-Emerald primary CTA, and optional footer slot.
  */
 @Composable
@@ -365,24 +365,14 @@ fun GlassEmptyStateCard(
     onButtonClick: (() -> Unit)? = null,
     footerContent: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    val cardShape = RoundedCornerShape(20.dp)
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clayShadow(
-                cornerRadius = 20.dp,
-                ambientShadowColor = Color.Black.copy(alpha = 0.35f),
-                spotShadowColor = Color.Black.copy(alpha = 0.45f),
-                blurRadius = 24.dp
-            )
-            .clip(cardShape)
-            .background(Color(0xFF0B121D).copy(alpha = 0.85f))
-            .border(1.dp, Color(0x1AFFFFFF), cardShape)
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
+    ClayCard(
+        modifier = modifier.fillMaxWidth(),
+        cornerRadius = 20.dp
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {

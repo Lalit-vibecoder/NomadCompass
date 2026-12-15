@@ -352,7 +352,7 @@ fun FrostedGlassAlertDialog(
 }
 
 /**
- * Reusable frosted glass empty state card with unDraw-style illustration,
+ * Reusable cardless empty state layout with unDraw-style illustration,
  * title, subtitle, optional Cyan-to-Emerald primary CTA, and optional footer slot.
  */
 @Composable
@@ -365,17 +365,13 @@ fun GlassEmptyStateCard(
     onButtonClick: (() -> Unit)? = null,
     footerContent: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    ClayCard(
-        modifier = modifier.fillMaxWidth(),
-        cornerRadius = 20.dp
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
             Image(
                 painter = painterResource(id = illustrationRes),
                 contentDescription = null,
@@ -424,7 +420,6 @@ fun GlassEmptyStateCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 footerContent()
             }
-        }
     }
 }
 

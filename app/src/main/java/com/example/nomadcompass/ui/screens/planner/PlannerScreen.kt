@@ -323,7 +323,7 @@ fun PlannerScreen(
                         illustrationRes = com.example.nomadcompass.R.drawable.illus_trip_planner,
                         title = "No Trips Planned Yet",
                         subtitle = "Map out your next destination, dates, and budget to keep your nomad travel organized.",
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp)
+                        modifier = Modifier.padding(horizontal = 20.dp)
                     )
                 }
             } else {

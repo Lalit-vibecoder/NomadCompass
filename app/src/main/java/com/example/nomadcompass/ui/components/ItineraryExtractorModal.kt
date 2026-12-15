@@ -8,6 +8,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.res.painterResource
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.nomadcompass.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -1070,37 +1074,35 @@ fun ItineraryExtractorModal(
 
                         // Progress overlay during extraction
                         AnimatedVisibility(visible = isExtracting) {
+                            val composition by rememberLottieComposition(
+                                LottieCompositionSpec.RawRes(R.raw.ai_itinerary_loading)
+                            )
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = 12.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(SurfaceContainerHigh)
-                                    .border(1.dp, Primary.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
-                                    .padding(14.dp),
+                                    .border(1.dp, Primary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                                    .padding(16.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        Image(
-                                            painter = painterResource(id = R.drawable.app_logo),
-                                            contentDescription = "Nomad Compass",
-                                            modifier = Modifier.size(28.dp)
-                                        )
-                                        Text(
-                                            text = statusMessage ?: "Extracting on-device...",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = OnSurface,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    }
-                                    NomadLightLoadingBar(width = 180.dp, height = 4.dp)
+                                    LottieAnimation(
+                                        composition = composition,
+                                        iterations = LottieConstants.IterateForever,
+                                        modifier = Modifier.size(140.dp)
+                                    )
+                                    Text(
+                                        text = statusMessage ?: "Generating itinerary...",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = OnSurface,
+                                        fontWeight = FontWeight.Medium,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    )
                                 }
                             }
                         }

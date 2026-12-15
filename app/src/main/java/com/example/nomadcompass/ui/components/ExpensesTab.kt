@@ -165,22 +165,22 @@ fun ExpensesTab(
                 )
             }
 
-            // 2. Recent Transactions Header (clean, without extra subtitle text)
-            item(key = "recent_transactions_header") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Recent Transactions",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = OnSurface,
-                        fontWeight = FontWeight.Bold
-                    )
-                    if (expenses.isNotEmpty()) {
+            // 2. Recent Transactions Header (only shown when transactions exist)
+            if (expenses.isNotEmpty()) {
+                item(key = "recent_transactions_header") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Recent Transactions",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = OnSurface,
+                            fontWeight = FontWeight.Bold
+                        )
                         Text(
                             text = "+ Log Expense",
                             style = MaterialTheme.typography.labelLarge,

@@ -1581,15 +1581,6 @@ private fun PackingTabContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 100.dp)
         ) {
-            item(key = "packing_header") {
-                Text(
-                    text = "🧳 Nomad Packing Essentials",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = OnSurface,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
             if (packingItems.isEmpty()) {
                 item(key = "empty_packing") {
                     GlassEmptyStateCard(

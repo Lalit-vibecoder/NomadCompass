@@ -1094,7 +1094,9 @@ fun ItineraryExtractorModal(
                                     LottieAnimation(
                                         composition = composition,
                                         iterations = LottieConstants.IterateForever,
-                                        modifier = Modifier.size(140.dp)
+                                        modifier = Modifier
+                                            .width(180.dp)
+                                            .height(54.dp)
                                     )
                                     Text(
                                         text = statusMessage ?: "Generating itinerary...",

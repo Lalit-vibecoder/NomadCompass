@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.res.painterResource
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -265,7 +266,8 @@ fun ItineraryExtractorModal(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
-                    .padding(16.dp),
+                    .padding(16.dp)
+                    .then(if (isExtracting) Modifier.blur(20.dp) else Modifier),
                 contentAlignment = Alignment.Center
             ) {
                 ClayCard(
@@ -501,7 +503,6 @@ fun ItineraryExtractorModal(
                                             ) {
                                                 durationOptions.forEach { days ->
                                                     val isSelected = aiDurationDays == days
-                                                    val isTripPlanned = days == effectiveDefaultDays
                                                     Box(
                                                         modifier = Modifier
                                                             .then(if (durationOptions.size <= 4) Modifier.weight(1f) else Modifier.defaultMinSize(minWidth = 72.dp))
@@ -517,7 +518,7 @@ fun ItineraryExtractorModal(
                                                         contentAlignment = Alignment.Center
                                                     ) {
                                                         Text(
-                                                            text = if (isTripPlanned && durationOptions.size > 4) "$days d ★" else "$days Days",
+                                                            text = if (days == 1) "1 Day" else "$days Days",
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = if (isSelected) OnPrimary else OnSurface,
                                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
@@ -1072,43 +1073,6 @@ fun ItineraryExtractorModal(
                             }
                         }
 
-                        // Progress overlay during extraction
-                        AnimatedVisibility(visible = isExtracting) {
-                            val composition by rememberLottieComposition(
-                                LottieCompositionSpec.RawRes(R.raw.ai_itinerary_loading)
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 12.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(SurfaceContainerHigh)
-                                    .border(1.dp, Primary.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
-                                    .padding(16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    LottieAnimation(
-                                        composition = composition,
-                                        iterations = LottieConstants.IterateForever,
-                                        modifier = Modifier
-                                            .width(180.dp)
-                                            .height(54.dp)
-                                    )
-                                    Text(
-                                        text = statusMessage ?: "Generating itinerary...",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = OnSurface,
-                                        fontWeight = FontWeight.Medium,
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                    )
-                                }
-                            }
-                        }
-
                         // Error feedback banner
                         AnimatedVisibility(visible = extractionError != null) {
                             extractionError?.let { err ->
@@ -1129,6 +1093,49 @@ fun ItineraryExtractorModal(
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            // Full-screen blurred loading overlay during AI generation / extraction
+            AnimatedVisibility(
+                visible = isExtracting,
+                enter = androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.fadeOut()
+            ) {
+                val composition by rememberLottieComposition(
+                    LottieCompositionSpec.RawRes(R.raw.ai_itinerary_loading)
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFF0B121D).copy(alpha = 0.65f))
+                        .clickable(
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                            indication = null,
+                            onClick = {}
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.padding(horizontal = 32.dp)
+                    ) {
+                        LottieAnimation(
+                            composition = composition,
+                            iterations = LottieConstants.IterateForever,
+                            modifier = Modifier
+                                .width(240.dp)
+                                .height(72.dp)
+                        )
+                        Text(
+                            text = statusMessage ?: "Generating itinerary...",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
                     }
                 }
             }

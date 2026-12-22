@@ -3,6 +3,7 @@ package com.example.nomadcompass.util.extractor
 import com.example.nomadcompass.BuildConfig
 import com.example.nomadcompass.domain.model.DraftItineraryEvent
 import com.example.nomadcompass.domain.model.ItineraryCategory
+import com.example.nomadcompass.domain.model.UserTravelPreferences
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.generationConfig
 import kotlinx.coroutines.Dispatchers
@@ -99,7 +100,8 @@ object GeminiItineraryParser {
         placesOrPreferences: String = "",
         durationDays: Int = 5,
         startDate: String = "",
-        endDate: String = ""
+        endDate: String = "",
+        travelPreferences: UserTravelPreferences = UserTravelPreferences()
     ): Result<List<DraftItineraryEvent>> = withContext(Dispatchers.IO) {
         if (!isApiKeyConfigured()) {
             return@withContext Result.failure(
@@ -114,8 +116,11 @@ object GeminiItineraryParser {
                 " starting on $startDate"
             } else ""
 
+            val vibeDirective = "Traveler Vibe: ${travelPreferences.mood.title}. ${travelPreferences.mood.aiPromptDirective} Pace: ${travelPreferences.pace.label}. Budget tier: ${travelPreferences.budget.label}. Dietary preference: ${travelPreferences.dietary.label}."
+
             val prompt = """
                 You are an expert travel planner. Create a realistic, highly enjoyable, day-by-day travel itinerary for a $durationDays-day trip to $countryName$dateContext.
+                $vibeDirective
                 ${if (placesOrPreferences.isNotBlank()) "Include these specific cities, attractions, or travel preferences: $placesOrPreferences" else ""}
                 
                 For each of the $durationDays days, generate 2-4 well-paced events (e.g., Morning Activity, Lunch/Dining, Afternoon Highlight, Evening Event or Accommodation check-in).

@@ -1,0 +1,57 @@
+package com.example.nomadcompass.data.repository
+
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.example.nomadcompass.domain.model.DietaryPref
+import com.example.nomadcompass.domain.model.TravelBudget
+import com.example.nomadcompass.domain.model.TravelMood
+import com.example.nomadcompass.domain.model.TravelPace
+import com.example.nomadcompass.domain.model.UserTravelPreferences
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+private val Context.travelPrefsDataStore by preferencesDataStore(name = "travel_mood_prefs")
+
+@Singleton
+class UserPreferencesRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
+    private object Keys {
+        val MOOD = stringPreferencesKey("travel_mood")
+        val PACE = stringPreferencesKey("travel_pace")
+        val BUDGET = stringPreferencesKey("travel_budget")
+        val DIETARY = stringPreferencesKey("travel_dietary")
+    }
+
+    val preferencesFlow: Flow<UserTravelPreferences> = context.travelPrefsDataStore.data.map { prefs ->
+        UserTravelPreferences(
+            mood = prefs[Keys.MOOD]?.let { name -> runCatching { TravelMood.valueOf(name) }.getOrNull() }
+                ?: TravelMood.BALANCED_EXPLORER,
+            pace = prefs[Keys.PACE]?.let { name -> runCatching { TravelPace.valueOf(name) }.getOrNull() }
+                ?: TravelPace.MODERATE,
+            budget = prefs[Keys.BUDGET]?.let { name -> runCatching { TravelBudget.valueOf(name) }.getOrNull() }
+                ?: TravelBudget.MID_RANGE,
+            dietary = prefs[Keys.DIETARY]?.let { name -> runCatching { DietaryPref.valueOf(name) }.getOrNull() }
+                ?: DietaryPref.ANY,
+        )
+    }
+
+    suspend fun saveTravelPreferences(
+        mood: TravelMood,
+        pace: TravelPace,
+        budget: TravelBudget,
+        dietary: DietaryPref,
+    ) {
+        context.travelPrefsDataStore.edit { prefs ->
+            prefs[Keys.MOOD] = mood.name
+            prefs[Keys.PACE] = pace.name
+            prefs[Keys.BUDGET] = budget.name
+            prefs[Keys.DIETARY] = dietary.name
+        }
+    }
+}

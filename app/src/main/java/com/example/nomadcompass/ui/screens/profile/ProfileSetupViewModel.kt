@@ -4,8 +4,14 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.nomadcompass.data.repository.UserPreferencesRepository
 import com.example.nomadcompass.domain.model.Country
+import com.example.nomadcompass.domain.model.DietaryPref
+import com.example.nomadcompass.domain.model.TravelBudget
+import com.example.nomadcompass.domain.model.TravelMood
+import com.example.nomadcompass.domain.model.TravelPace
 import com.example.nomadcompass.domain.model.UserProfile
+import com.example.nomadcompass.domain.model.UserTravelPreferences
 import com.example.nomadcompass.domain.usecase.GetAllCountriesUseCase
 import com.example.nomadcompass.domain.usecase.GetProfileUseCase
 import com.example.nomadcompass.domain.usecase.SaveProfileUseCase
@@ -36,6 +42,7 @@ data class ProfileSetupUiState(
     val bgPhotoUri: String? = null,
     val bgBlurRadius: Float = 24f,
     val availableCountries: List<Country> = emptyList(),
+    val travelPreferences: UserTravelPreferences = UserTravelPreferences(),
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
     val errorMessage: String? = null,
@@ -46,6 +53,7 @@ class ProfileSetupViewModel @Inject constructor(
     private val saveProfileUseCase: SaveProfileUseCase,
     private val getProfileUseCase: GetProfileUseCase,
     private val getAllCountriesUseCase: GetAllCountriesUseCase,
+    private val userPreferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileSetupUiState())
@@ -54,6 +62,26 @@ class ProfileSetupViewModel @Inject constructor(
     init {
         loadCountries()
         loadExistingProfile()
+        loadTravelPreferences()
+    }
+
+    private fun loadTravelPreferences() {
+        viewModelScope.launch {
+            userPreferencesRepository.preferencesFlow.collect { prefs ->
+                _uiState.value = _uiState.value.copy(travelPreferences = prefs)
+            }
+        }
+    }
+
+    fun saveTravelPreferences(
+        mood: TravelMood,
+        pace: TravelPace,
+        budget: TravelBudget,
+        dietary: DietaryPref,
+    ) {
+        viewModelScope.launch {
+            userPreferencesRepository.saveTravelPreferences(mood, pace, budget, dietary)
+        }
     }
 
     private fun loadCountries() {

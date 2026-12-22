@@ -62,6 +62,7 @@ import com.example.nomadcompass.ui.components.ClayButton
 import com.example.nomadcompass.ui.components.ClayCard
 import com.example.nomadcompass.ui.components.ClayPill
 import com.example.nomadcompass.ui.components.ClaySlidingTabRow
+import com.example.nomadcompass.ui.components.TravelMoodSheet
 import com.example.nomadcompass.ui.components.bounceClick
 import com.example.nomadcompass.ui.theme.ActionPrimary
 import com.example.nomadcompass.ui.theme.Background
@@ -478,6 +479,75 @@ fun ProfileSetupScreen(
                             selectedTab = uiState.tempUnit,
                             onTabSelected = viewModel::onTempUnitChanged,
                             labelProvider = { if (it == "C") "Celsius (°C)" else "Fahrenheit (°F)" }
+                        )
+                    }
+                }
+            }
+
+            // Travel Mood & AI Persona Row
+            var showTravelMoodSheet by remember { mutableStateOf(false) }
+            if (showTravelMoodSheet) {
+                TravelMoodSheet(
+                    initialPreferences = uiState.travelPreferences,
+                    onDismiss = { showTravelMoodSheet = false },
+                    onSave = { mood, pace, budget, dietary ->
+                        viewModel.saveTravelPreferences(mood, pace, budget, dietary)
+                        showTravelMoodSheet = false
+                    }
+                )
+            }
+
+            ClayCard(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = 24.dp,
+                backgroundColor = GlassCardBackground,
+                onClick = { showTravelMoodSheet = true }
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = uiState.travelPreferences.mood.icon,
+                            contentDescription = null,
+                            tint = Color(0xFF06B6D4),
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "Travel Mood & AI Persona",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = OnSurface,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "${uiState.travelPreferences.pace.label} • ${uiState.travelPreferences.budget.label}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = OnSurfaceVariant
+                            )
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(Color(0xFF06B6D4).copy(alpha = 0.16f))
+                            .border(1.dp, Color(0xFF06B6D4).copy(alpha = 0.4f), CircleShape)
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            text = uiState.travelPreferences.mood.title,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFF06B6D4),
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }

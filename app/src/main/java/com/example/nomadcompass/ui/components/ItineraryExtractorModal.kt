@@ -49,7 +49,11 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.example.nomadcompass.data.repository.UserPreferencesRepository
+import com.example.nomadcompass.domain.model.TravelMood
+import com.example.nomadcompass.domain.model.UserTravelPreferences
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -126,6 +130,13 @@ fun ItineraryExtractorModal(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val isDark = LocalThemeController.current.isDarkMode
+
+    val userPrefsRepo = remember(context) { UserPreferencesRepository(context.applicationContext) }
+    val savedTravelPrefs by userPrefsRepo.preferencesFlow.collectAsState(initial = UserTravelPreferences())
+    var tripMoodOverride by remember { mutableStateOf<TravelMood?>(null) }
+    var showMoodOverridePicker by remember { mutableStateOf(false) }
+    val activeMood = tripMoodOverride ?: savedTravelPrefs.mood
+    val activeTravelPrefs = savedTravelPrefs.copy(mood = activeMood)
 
     val effectiveDefaultDays = remember(initialDurationDays) {
         if (initialDurationDays in 1..30) initialDurationDays else 5
@@ -427,6 +438,52 @@ fun ItineraryExtractorModal(
                                             }
                                         }
 
+                                        // Interactive Travel Mood Pill (per-trip override)
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(9999.dp))
+                                                .background(Color(0xFF0B121D).copy(alpha = 0.72f))
+                                                .border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(9999.dp))
+                                                .clickable { showMoodOverridePicker = true }
+                                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                modifier = Modifier.weight(1f)
+                                            ) {
+                                                Icon(
+                                                    imageVector = activeMood.icon,
+                                                    contentDescription = null,
+                                                    tint = Color(0xFF06B6D4),
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                                Text(
+                                                    text = "Mood: ${activeMood.title}",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = OnSurface,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                            }
+                                            Text(
+                                                text = "•  Change",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = Color(0xFF06B6D4),
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+
+                                        if (showMoodOverridePicker) {
+                                            TravelMoodPickerDialog(
+                                                selectedMood = activeMood,
+                                                onSelect = { tripMoodOverride = it },
+                                                onDismiss = { showMoodOverridePicker = false }
+                                            )
+                                        }
+
                                         // Optional Places/Highlights Input
                                         Column {
                                             Text(
@@ -542,7 +599,8 @@ fun ItineraryExtractorModal(
                                                         placesOrPreferences = aiPlacesInput,
                                                         durationDays = aiDurationDays,
                                                         startDate = tripStartDate,
-                                                        endDate = tripEndDate
+                                                        endDate = tripEndDate,
+                                                        travelPreferences = activeTravelPrefs
                                                     )
                                                     result.onSuccess { events ->
                                                         draftEvents.clear()

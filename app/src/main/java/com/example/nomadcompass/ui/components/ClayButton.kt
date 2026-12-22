@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
@@ -75,6 +76,7 @@ fun ClayButton(
 fun GlassPillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     cornerRadius: Dp = 9999.dp,
     contentPadding: PaddingValues = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
     content: @Composable RowScope.() -> Unit,
@@ -93,7 +95,8 @@ fun GlassPillButton(
 
     Box(
         modifier = modifier
-            .bounceClick(scaleDown = 0.95f, onClick = onClick)
+            .alpha(if (enabled) 1f else 0.45f)
+            .bounceClick(scaleDown = if (enabled) 0.95f else 1f, onClick = { if (enabled) onClick() })
             .clayShadow(
                 cornerRadius = cornerRadius,
                 ambientShadowColor = Color.Black.copy(alpha = if (isDark) 0.35f else 0.12f),

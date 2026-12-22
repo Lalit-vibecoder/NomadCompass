@@ -51,6 +51,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.example.nomadcompass.data.repository.EntitlementManager
 import com.example.nomadcompass.data.repository.UserPreferencesRepository
 import com.example.nomadcompass.domain.model.TravelMood
 import com.example.nomadcompass.domain.model.UserTravelPreferences
@@ -132,11 +133,18 @@ fun ItineraryExtractorModal(
     val isDark = LocalThemeController.current.isDarkMode
 
     val userPrefsRepo = remember(context) { UserPreferencesRepository(context.applicationContext) }
+    val entitlementManager = remember(userPrefsRepo) { EntitlementManager(userPrefsRepo) }
+    val isProUnlocked by entitlementManager.isProUnlocked.collectAsState(initial = EntitlementManager.IS_INTRO_PRO_ACTIVE)
+    val remainingGenerations by entitlementManager.remainingGenerationsToday.collectAsState(initial = EntitlementManager.DAILY_AI_LIMIT)
     val savedTravelPrefs by userPrefsRepo.preferencesFlow.collectAsState(initial = UserTravelPreferences())
     var tripMoodOverride by remember { mutableStateOf<TravelMood?>(null) }
     var showMoodOverridePicker by remember { mutableStateOf(false) }
     val activeMood = tripMoodOverride ?: savedTravelPrefs.mood
     val activeTravelPrefs = savedTravelPrefs.copy(mood = activeMood)
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        entitlementManager.ensureTodayReset()
+    }
 
     val effectiveDefaultDays = remember(initialDurationDays) {
         if (initialDurationDays in 1..30) initialDurationDays else 5
@@ -587,8 +595,35 @@ fun ItineraryExtractorModal(
 
                                         Spacer(modifier = Modifier.height(6.dp))
 
+                                        // Daily AI Quota Pill Badge
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(9999.dp))
+                                                .background(Color(0xFF0B121D).copy(alpha = 0.75f))
+                                                .border(1.dp, Color(0x2606B6D4), RoundedCornerShape(9999.dp))
+                                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = PhosphorIcons.Sparkle,
+                                                contentDescription = null,
+                                                tint = Color(0xFF06B6D4),
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text(
+                                                text = "Pro Intro Offer  •  $remainingGenerations/${EntitlementManager.DAILY_AI_LIMIT} left today",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = Color.White,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                        }
+
                                         // Action Button
                                         GlassPillButton(
+                                            enabled = remainingGenerations > 0,
                                             onClick = {
                                                 scope.launch {
                                                     isExtracting = true
@@ -603,6 +638,7 @@ fun ItineraryExtractorModal(
                                                         travelPreferences = activeTravelPrefs
                                                     )
                                                     result.onSuccess { events ->
+                                                        entitlementManager.recordSuccessfulGeneration()
                                                         draftEvents.clear()
                                                         draftEvents.addAll(events)
                                                         fullEditableText = events.joinToString("\n\n") { event ->
@@ -632,9 +668,23 @@ fun ItineraryExtractorModal(
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Text(
-                                                text = "Generate Itinerary with Gemini",
+                                                text = if (remainingGenerations > 0) {
+                                                    "Generate Itinerary with Gemini"
+                                                } else {
+                                                    "Daily Limit Reached • Resets Midnight"
+                                                },
                                                 color = Primary,
                                                 fontWeight = FontWeight.Bold
+                                            )
+                                        }
+
+                                        if (remainingGenerations == 0) {
+                                            Text(
+                                                text = "You've used all 10 free AI generations for today. Your saved itineraries remain available offline.",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = Color(0xFF94A3B8),
+                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                                modifier = Modifier.fillMaxWidth()
                                             )
                                         }
                                     }
@@ -1117,8 +1167,12 @@ fun ItineraryExtractorModal(
                                                 )
                                             }
 
-                                            onSaveEvents(confirmedEvents)
-                                            onDismiss()
+                                            if (isProUnlocked || activeMainMode != ExtractorMainMode.AI_GENERATE) {
+                                                onSaveEvents(confirmedEvents)
+                                                onDismiss()
+                                            } else {
+                                                extractionError = "NomadCompass Pro is required to save AI-generated itineraries."
+                                            }
                                         }
                                     },
                                     modifier = Modifier.weight(2f),

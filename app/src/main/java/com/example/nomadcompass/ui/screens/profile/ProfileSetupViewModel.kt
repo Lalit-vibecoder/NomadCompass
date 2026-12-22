@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.nomadcompass.data.repository.EntitlementManager
 import com.example.nomadcompass.data.repository.UserPreferencesRepository
 import com.example.nomadcompass.domain.model.Country
 import com.example.nomadcompass.domain.model.DietaryPref
@@ -43,6 +44,8 @@ data class ProfileSetupUiState(
     val bgBlurRadius: Float = 24f,
     val availableCountries: List<Country> = emptyList(),
     val travelPreferences: UserTravelPreferences = UserTravelPreferences(),
+    val isProUnlocked: Boolean = EntitlementManager.IS_INTRO_PRO_ACTIVE,
+    val aiGenerationsUsedToday: Int = 0,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
     val errorMessage: String? = null,
@@ -54,6 +57,7 @@ class ProfileSetupViewModel @Inject constructor(
     private val getProfileUseCase: GetProfileUseCase,
     private val getAllCountriesUseCase: GetAllCountriesUseCase,
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val entitlementManager: EntitlementManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileSetupUiState())
@@ -63,6 +67,23 @@ class ProfileSetupViewModel @Inject constructor(
         loadCountries()
         loadExistingProfile()
         loadTravelPreferences()
+        loadEntitlementState()
+    }
+
+    private fun loadEntitlementState() {
+        viewModelScope.launch {
+            entitlementManager.ensureTodayReset()
+        }
+        viewModelScope.launch {
+            entitlementManager.isProUnlocked.collect { unlocked ->
+                _uiState.value = _uiState.value.copy(isProUnlocked = unlocked)
+            }
+        }
+        viewModelScope.launch {
+            entitlementManager.usedGenerationsToday.collect { used ->
+                _uiState.value = _uiState.value.copy(aiGenerationsUsedToday = used)
+            }
+        }
     }
 
     private fun loadTravelPreferences() {

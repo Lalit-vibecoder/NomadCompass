@@ -2,6 +2,7 @@ package com.example.nomadcompass.data.repository
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.nomadcompass.domain.model.DietaryPref
@@ -26,6 +27,33 @@ class UserPreferencesRepository @Inject constructor(
         val PACE = stringPreferencesKey("travel_pace")
         val BUDGET = stringPreferencesKey("travel_budget")
         val DIETARY = stringPreferencesKey("travel_dietary")
+        val AI_GENERATIONS_USED_TODAY = intPreferencesKey("ai_generations_used_today")
+        val AI_LAST_GENERATION_DATE = stringPreferencesKey("ai_last_generation_date")
+    }
+
+    val aiQuotaFlow: Flow<Pair<Int, String>> = context.travelPrefsDataStore.data.map { prefs ->
+        (prefs[Keys.AI_GENERATIONS_USED_TODAY] ?: 0) to (prefs[Keys.AI_LAST_GENERATION_DATE] ?: "")
+    }
+
+    suspend fun resetDailyQuotaIfNeeded(todayIso: String) {
+        context.travelPrefsDataStore.edit { prefs ->
+            if (prefs[Keys.AI_LAST_GENERATION_DATE] != todayIso) {
+                prefs[Keys.AI_GENERATIONS_USED_TODAY] = 0
+                prefs[Keys.AI_LAST_GENERATION_DATE] = todayIso
+            }
+        }
+    }
+
+    suspend fun recordSuccessfulAiGeneration(todayIso: String) {
+        context.travelPrefsDataStore.edit { prefs ->
+            val currentUsed = if (prefs[Keys.AI_LAST_GENERATION_DATE] == todayIso) {
+                prefs[Keys.AI_GENERATIONS_USED_TODAY] ?: 0
+            } else {
+                0
+            }
+            prefs[Keys.AI_LAST_GENERATION_DATE] = todayIso
+            prefs[Keys.AI_GENERATIONS_USED_TODAY] = currentUsed + 1
+        }
     }
 
     val preferencesFlow: Flow<UserTravelPreferences> = context.travelPrefsDataStore.data.map { prefs ->

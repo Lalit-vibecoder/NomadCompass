@@ -327,13 +327,15 @@ fun ProfileSetupScreen(
                             },
                             singleLine = true,
                             isError = uiState.errorMessage != null,
+                            shape = CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(CircleShape)
-                                .background(SurfaceContainerLow),
+                                .height(56.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = Primary,
                                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                                focusedContainerColor = SurfaceContainerLow,
+                                unfocusedContainerColor = SurfaceContainerLow,
                                 focusedTextColor = OnSurface,
                                 unfocusedTextColor = OnSurface,
                                 cursorColor = Primary,

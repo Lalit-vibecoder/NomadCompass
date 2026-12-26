@@ -690,6 +690,48 @@ fun ProfileSetupScreen(
                         }
                     }
 
+                    Text(
+                        text = "Age Assurance: ${uiState.ageDecision.policyReason}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (uiState.ageDecision.isMinor || uiState.ageDecision.blockedBySupervision) {
+                            Color(0xFF10B981)
+                        } else {
+                            OnSurfaceVariant
+                        }
+                    )
+
+                    if (uiState.ageDecision.requiresParentalConsent) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(
+                                    text = "Parent / Guardian Consent (VPC)",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = OnSurface,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    text = "Required before Cloud AI features can be used under age ${uiState.ageDecision.requiredConsentAge}.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = OnSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = uiState.guardianVpcVerified,
+                                onCheckedChange = { viewModel.setGuardianVpcVerified(it) },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color.White,
+                                    checkedTrackColor = Color(0xFF10B981),
+                                    uncheckedThumbColor = OnSurfaceVariant,
+                                    uncheckedTrackColor = Color(0xFF1E293B)
+                                )
+                            )
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,

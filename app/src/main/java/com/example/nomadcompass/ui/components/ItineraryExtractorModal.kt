@@ -51,8 +51,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.example.nomadcompass.data.repository.AgeAssuranceManager
 import com.example.nomadcompass.data.repository.EntitlementManager
 import com.example.nomadcompass.data.repository.UserPreferencesRepository
+import com.example.nomadcompass.domain.policy.AgeComplianceDecision
+import dagger.hilt.android.EntryPointAccessors
 import com.example.nomadcompass.domain.model.TravelMood
 import com.example.nomadcompass.domain.model.UserTravelPreferences
 import androidx.compose.runtime.mutableStateListOf
@@ -104,6 +107,12 @@ private enum class ExtractorSourceTab(val title: String, val emoji: String) {
     HTML_FILE("Saved Web / HTML", "🌐")
 }
 
+@dagger.hilt.EntryPoint
+@dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
+interface AgeAssuranceEntryPoint {
+    fun ageAssuranceManager(): AgeAssuranceManager
+}
+
 private enum class ReviewModeTab(val title: String, val emoji: String) {
     ALL("All Sections", "📑"),
     FLIGHTS("Flights", "✈️"),
@@ -134,6 +143,24 @@ fun ItineraryExtractorModal(
 
     val userPrefsRepo = remember(context) { UserPreferencesRepository(context.applicationContext) }
     val entitlementManager = remember(userPrefsRepo) { EntitlementManager(userPrefsRepo) }
+    val ageAssuranceManager = remember(context) {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            AgeAssuranceEntryPoint::class.java
+        ).ageAssuranceManager()
+    }
+    val ageDecision by ageAssuranceManager.ageDecisionFlow.collectAsState(
+        initial = AgeComplianceDecision(
+            isMinor = false,
+            requiresParentalConsent = false,
+            allowCloudAi = true,
+            disableTrackingAndTargetedAds = false,
+            requiredConsentAge = 13,
+            blockedBySupervision = false,
+            policyReason = "Standard adult / age-verified mode",
+        )
+    )
+    val guardianVpcVerified by userPrefsRepo.guardianVpcVerifiedFlow.collectAsState(initial = false)
     val isProUnlocked by entitlementManager.isProUnlocked.collectAsState(initial = EntitlementManager.IS_INTRO_PRO_ACTIVE)
     val remainingGenerations by entitlementManager.remainingGenerationsToday.collectAsState(initial = EntitlementManager.DAILY_AI_LIMIT)
     val aiConsentGranted by userPrefsRepo.aiConsentFlow.collectAsState(initial = false)
@@ -141,11 +168,16 @@ fun ItineraryExtractorModal(
     var tripMoodOverride by remember { mutableStateOf<TravelMood?>(null) }
     var showMoodOverridePicker by remember { mutableStateOf(false) }
     var showAiConsentDialog by remember { mutableStateOf(false) }
+    var showParentalConsentDialog by remember { mutableStateOf(false) }
     var pendingAiGeneration by remember { mutableStateOf(false) }
     var showReportAiDialog by remember { mutableStateOf(false) }
     var aiOutputReported by remember { mutableStateOf(false) }
     val activeMood = tripMoodOverride ?: savedTravelPrefs.mood
     val activeTravelPrefs = savedTravelPrefs.copy(mood = activeMood)
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        ageAssuranceManager.refreshAgeSignals()
+    }
 
     androidx.compose.runtime.LaunchedEffect(Unit) {
         entitlementManager.ensureTodayReset()
@@ -661,6 +693,58 @@ fun ItineraryExtractorModal(
                                             }
                                         }
 
+                                        if (showParentalConsentDialog) {
+                                            FrostedGlassAlertDialog(
+                                                onDismissRequest = {
+                                                    showParentalConsentDialog = false
+                                                    pendingAiGeneration = false
+                                                },
+                                                title = {
+                                                    Text(
+                                                        text = "Parent / Guardian Consent Required",
+                                                        style = MaterialTheme.typography.titleLarge,
+                                                        color = OnSurface,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                },
+                                                text = {
+                                                    Text(
+                                                        text = "Under applicable privacy laws (minimum age ${ageDecision.requiredConsentAge}), a parent or legal guardian must approve before sending trip prompts to Google Gemini AI. Tracking and targeted ads remain disabled.",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = OnSurfaceVariant
+                                                    )
+                                                },
+                                                confirmButton = {
+                                                    ClayButton(
+                                                        onClick = {
+                                                            scope.launch {
+                                                                userPrefsRepo.setGuardianVpcVerified(true)
+                                                                userPrefsRepo.setAiConsent(true)
+                                                                showParentalConsentDialog = false
+                                                                if (pendingAiGeneration) {
+                                                                    pendingAiGeneration = false
+                                                                    runAiGeneration()
+                                                                }
+                                                            }
+                                                        }
+                                                    ) {
+                                                        Text("I Am Parent/Guardian & Approve", color = Color.White, fontWeight = FontWeight.Bold)
+                                                    }
+                                                },
+                                                dismissButton = {
+                                                    TextButton(
+                                                        onClick = {
+                                                            showParentalConsentDialog = false
+                                                            pendingAiGeneration = false
+                                                        }
+                                                    ) {
+                                                        Text("Cancel", color = OnSurfaceVariant)
+                                                    }
+                                                },
+                                                containerColor = SurfaceContainer
+                                            )
+                                        }
+
                                         if (showAiConsentDialog) {
                                             FrostedGlassAlertDialog(
                                                 onDismissRequest = {
@@ -712,14 +796,27 @@ fun ItineraryExtractorModal(
                                             )
                                         }
 
+                                        if (ageDecision.blockedBySupervision) {
+                                            Text(
+                                                text = "Cloud AI is paused until guardian approval is granted in Google Play Family Link. All offline trip & itinerary tools remain available.",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = Color(0xFFF59E0B)
+                                            )
+                                        }
+
                                         GlassPillButton(
-                                            enabled = remainingGenerations > 0,
+                                            enabled = remainingGenerations > 0 && !ageDecision.blockedBySupervision,
                                             onClick = {
-                                                if (!aiConsentGranted) {
-                                                    pendingAiGeneration = true
-                                                    showAiConsentDialog = true
-                                                } else {
-                                                    runAiGeneration()
+                                                when {
+                                                    ageDecision.requiresParentalConsent && !guardianVpcVerified -> {
+                                                        pendingAiGeneration = true
+                                                        showParentalConsentDialog = true
+                                                    }
+                                                    !aiConsentGranted -> {
+                                                        pendingAiGeneration = true
+                                                        showAiConsentDialog = true
+                                                    }
+                                                    else -> runAiGeneration()
                                                 }
                                             },
                                             modifier = Modifier.fillMaxWidth(),

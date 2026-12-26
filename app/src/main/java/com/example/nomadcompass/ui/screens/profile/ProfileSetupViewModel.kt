@@ -4,8 +4,10 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.nomadcompass.data.repository.AgeAssuranceManager
 import com.example.nomadcompass.data.repository.DataPrivacyManager
 import com.example.nomadcompass.data.repository.EntitlementManager
+import com.example.nomadcompass.domain.policy.AgeComplianceDecision
 import com.example.nomadcompass.data.repository.UserPreferencesRepository
 import com.example.nomadcompass.domain.model.Country
 import com.example.nomadcompass.domain.model.DietaryPref
@@ -48,6 +50,16 @@ data class ProfileSetupUiState(
     val isProUnlocked: Boolean = EntitlementManager.IS_INTRO_PRO_ACTIVE,
     val aiGenerationsUsedToday: Int = 0,
     val aiConsentGranted: Boolean = false,
+    val guardianVpcVerified: Boolean = false,
+    val ageDecision: AgeComplianceDecision = AgeComplianceDecision(
+        isMinor = false,
+        requiresParentalConsent = false,
+        allowCloudAi = true,
+        disableTrackingAndTargetedAds = false,
+        requiredConsentAge = 13,
+        blockedBySupervision = false,
+        policyReason = "Standard adult / age-verified mode",
+    ),
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
     val errorMessage: String? = null,
@@ -61,6 +73,7 @@ class ProfileSetupViewModel @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val entitlementManager: EntitlementManager,
     private val dataPrivacyManager: DataPrivacyManager,
+    private val ageAssuranceManager: AgeAssuranceManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileSetupUiState())
@@ -72,6 +85,7 @@ class ProfileSetupViewModel @Inject constructor(
         loadTravelPreferences()
         loadEntitlementState()
         loadAiConsentState()
+        loadAgeAssuranceState()
     }
 
     private fun loadEntitlementState() {
@@ -275,6 +289,28 @@ class ProfileSetupViewModel @Inject constructor(
     fun setAiConsent(granted: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setAiConsent(granted)
+        }
+    }
+
+    private fun loadAgeAssuranceState() {
+        viewModelScope.launch {
+            ageAssuranceManager.refreshAgeSignals()
+        }
+        viewModelScope.launch {
+            ageAssuranceManager.ageDecisionFlow.collect { decision ->
+                _uiState.value = _uiState.value.copy(ageDecision = decision)
+            }
+        }
+        viewModelScope.launch {
+            userPreferencesRepository.guardianVpcVerifiedFlow.collect { verified ->
+                _uiState.value = _uiState.value.copy(guardianVpcVerified = verified)
+            }
+        }
+    }
+
+    fun setGuardianVpcVerified(verified: Boolean) {
+        viewModelScope.launch {
+            ageAssuranceManager.setGuardianVpcVerified(verified)
         }
     }
 

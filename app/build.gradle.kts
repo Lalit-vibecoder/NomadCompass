@@ -106,6 +106,9 @@ dependencies {
     // Gemini AI Client
     implementation(libs.google.generativeai)
 
+    // Google Play Age Signals
+    implementation(libs.play.age.signals)
+
     // Lottie Animation
     implementation(libs.lottie.compose)
 

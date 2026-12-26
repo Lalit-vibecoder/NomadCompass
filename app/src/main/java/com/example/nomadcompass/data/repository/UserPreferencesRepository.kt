@@ -33,16 +33,29 @@ class UserPreferencesRepository @Inject constructor(
         val AI_LAST_GENERATION_DATE = stringPreferencesKey("ai_last_generation_date")
         val AI_CLOUD_CONSENT_GRANTED = booleanPreferencesKey("ai_cloud_consent_granted")
         val AI_CONSENT_TIMESTAMP_MS = longPreferencesKey("ai_consent_timestamp_ms")
+        val GUARDIAN_VPC_VERIFIED = booleanPreferencesKey("guardian_vpc_verified")
+        val GUARDIAN_VPC_TIMESTAMP_MS = longPreferencesKey("guardian_vpc_timestamp_ms")
     }
 
     val aiConsentFlow: Flow<Boolean> = context.travelPrefsDataStore.data.map { prefs ->
         prefs[Keys.AI_CLOUD_CONSENT_GRANTED] ?: false
     }
 
+    val guardianVpcVerifiedFlow: Flow<Boolean> = context.travelPrefsDataStore.data.map { prefs ->
+        prefs[Keys.GUARDIAN_VPC_VERIFIED] ?: false
+    }
+
     suspend fun setAiConsent(granted: Boolean) {
         context.travelPrefsDataStore.edit { prefs ->
             prefs[Keys.AI_CLOUD_CONSENT_GRANTED] = granted
             prefs[Keys.AI_CONSENT_TIMESTAMP_MS] = System.currentTimeMillis()
+        }
+    }
+
+    suspend fun setGuardianVpcVerified(verified: Boolean) {
+        context.travelPrefsDataStore.edit { prefs ->
+            prefs[Keys.GUARDIAN_VPC_VERIFIED] = verified
+            prefs[Keys.GUARDIAN_VPC_TIMESTAMP_MS] = System.currentTimeMillis()
         }
     }
 

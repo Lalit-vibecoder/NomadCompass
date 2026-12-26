@@ -136,9 +136,12 @@ fun ItineraryExtractorModal(
     val entitlementManager = remember(userPrefsRepo) { EntitlementManager(userPrefsRepo) }
     val isProUnlocked by entitlementManager.isProUnlocked.collectAsState(initial = EntitlementManager.IS_INTRO_PRO_ACTIVE)
     val remainingGenerations by entitlementManager.remainingGenerationsToday.collectAsState(initial = EntitlementManager.DAILY_AI_LIMIT)
+    val aiConsentGranted by userPrefsRepo.aiConsentFlow.collectAsState(initial = false)
     val savedTravelPrefs by userPrefsRepo.preferencesFlow.collectAsState(initial = UserTravelPreferences())
     var tripMoodOverride by remember { mutableStateOf<TravelMood?>(null) }
     var showMoodOverridePicker by remember { mutableStateOf(false) }
+    var showAiConsentDialog by remember { mutableStateOf(false) }
+    var pendingAiGeneration by remember { mutableStateOf(false) }
     var showReportAiDialog by remember { mutableStateOf(false) }
     var aiOutputReported by remember { mutableStateOf(false) }
     val activeMood = tripMoodOverride ?: savedTravelPrefs.mood
@@ -624,39 +627,99 @@ fun ItineraryExtractorModal(
                                         }
 
                                         // Action Button
+                                        val runAiGeneration: () -> Unit = {
+                                            scope.launch {
+                                                isExtracting = true
+                                                extractionError = null
+                                                statusMessage = "Generating personalized $aiDurationDays-day itinerary for $destinationName with Gemini AI..."
+                                                val result = GeminiItineraryParser.generateItineraryForCountry(
+                                                    countryName = destinationName,
+                                                    placesOrPreferences = aiPlacesInput,
+                                                    durationDays = aiDurationDays,
+                                                    startDate = tripStartDate,
+                                                    endDate = tripEndDate,
+                                                    travelPreferences = activeTravelPrefs
+                                                )
+                                                result.onSuccess { events ->
+                                                    entitlementManager.recordSuccessfulGeneration()
+                                                    draftEvents.clear()
+                                                    draftEvents.addAll(events)
+                                                    fullEditableText = events.joinToString("\n\n") { event ->
+                                                        "• [${event.category.name}] ${event.title}" +
+                                                            (if (event.startDateTime.isNotBlank()) "\n  Date: ${event.startDateTime}" else "") +
+                                                            (if (event.location.isNotBlank()) "\n  Location: ${event.location}" else "") +
+                                                            (if (event.notes.isNotBlank()) "\n  Notes: ${event.notes}" else "")
+                                                    }
+                                                    reviewFormat = ReviewDisplayFormat.STRUCTURED_CARDS
+                                                    isReviewMode = true
+                                                    isExtracting = false
+                                                    statusMessage = null
+                                                }.onFailure { err ->
+                                                    isExtracting = false
+                                                    extractionError = err.message ?: "Failed to generate itinerary with AI."
+                                                }
+                                            }
+                                        }
+
+                                        if (showAiConsentDialog) {
+                                            FrostedGlassAlertDialog(
+                                                onDismissRequest = {
+                                                    showAiConsentDialog = false
+                                                    pendingAiGeneration = false
+                                                },
+                                                title = {
+                                                    Text(
+                                                        text = "AI Cloud Processing Consent",
+                                                        style = MaterialTheme.typography.titleLarge,
+                                                        color = OnSurface,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                },
+                                                text = {
+                                                    Text(
+                                                        text = "To generate your itinerary, NomadCompass sends your destination, dates, Travel Mood preferences, and optional places to Google's Gemini API. Your local receipts, notes, and PIN are never sent. You can withdraw consent anytime in Settings.",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = OnSurfaceVariant
+                                                    )
+                                                },
+                                                confirmButton = {
+                                                    ClayButton(
+                                                        onClick = {
+                                                            scope.launch {
+                                                                userPrefsRepo.setAiConsent(true)
+                                                                showAiConsentDialog = false
+                                                                if (pendingAiGeneration) {
+                                                                    pendingAiGeneration = false
+                                                                    runAiGeneration()
+                                                                }
+                                                            }
+                                                        }
+                                                    ) {
+                                                        Text("I Agree & Generate", color = Color.White, fontWeight = FontWeight.Bold)
+                                                    }
+                                                },
+                                                dismissButton = {
+                                                    TextButton(
+                                                        onClick = {
+                                                            showAiConsentDialog = false
+                                                            pendingAiGeneration = false
+                                                        }
+                                                    ) {
+                                                        Text("Not Now", color = OnSurfaceVariant)
+                                                    }
+                                                },
+                                                containerColor = SurfaceContainer
+                                            )
+                                        }
+
                                         GlassPillButton(
                                             enabled = remainingGenerations > 0,
                                             onClick = {
-                                                scope.launch {
-                                                    isExtracting = true
-                                                    extractionError = null
-                                                    statusMessage = "Generating personalized $aiDurationDays-day itinerary for $destinationName with Gemini AI..."
-                                                    val result = GeminiItineraryParser.generateItineraryForCountry(
-                                                        countryName = destinationName,
-                                                        placesOrPreferences = aiPlacesInput,
-                                                        durationDays = aiDurationDays,
-                                                        startDate = tripStartDate,
-                                                        endDate = tripEndDate,
-                                                        travelPreferences = activeTravelPrefs
-                                                    )
-                                                    result.onSuccess { events ->
-                                                        entitlementManager.recordSuccessfulGeneration()
-                                                        draftEvents.clear()
-                                                        draftEvents.addAll(events)
-                                                        fullEditableText = events.joinToString("\n\n") { event ->
-                                                            "• [${event.category.name}] ${event.title}" +
-                                                                (if (event.startDateTime.isNotBlank()) "\n  Date: ${event.startDateTime}" else "") +
-                                                                (if (event.location.isNotBlank()) "\n  Location: ${event.location}" else "") +
-                                                                (if (event.notes.isNotBlank()) "\n  Notes: ${event.notes}" else "")
-                                                        }
-                                                        reviewFormat = ReviewDisplayFormat.STRUCTURED_CARDS
-                                                        isReviewMode = true
-                                                        isExtracting = false
-                                                        statusMessage = null
-                                                    }.onFailure { err ->
-                                                        isExtracting = false
-                                                        extractionError = err.message ?: "Failed to generate itinerary with AI."
-                                                    }
+                                                if (!aiConsentGranted) {
+                                                    pendingAiGeneration = true
+                                                    showAiConsentDialog = true
+                                                } else {
+                                                    runAiGeneration()
                                                 }
                                             },
                                             modifier = Modifier.fillMaxWidth(),

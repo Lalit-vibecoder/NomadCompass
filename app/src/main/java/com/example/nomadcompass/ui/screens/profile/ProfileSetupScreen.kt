@@ -1,6 +1,7 @@
 package com.example.nomadcompass.ui.screens.profile
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -88,6 +89,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.res.painterResource
 import com.example.nomadcompass.R
+import com.example.nomadcompass.ui.components.FrostedGlassAlertDialog
 import com.example.nomadcompass.ui.components.GlassPillButton
 import com.example.nomadcompass.ui.theme.SurfaceContainerLowest
 import java.io.File
@@ -124,6 +126,22 @@ fun ProfileSetupScreen(
             viewModel.onBgPhotoSelected(context, uri)
         }
     }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.exportAllData(uri) { success ->
+                Toast.makeText(
+                    context,
+                    if (success) "Data exported successfully" else "Export failed",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    var showDeleteAllConfirm by remember { mutableStateOf(false) }
 
     val currencies = listOf("USD", "EUR", "GBP", "JPY", "AUD", "CAD", "SGD", "BRL", "INR")
     var countryDropdownExpanded by remember { mutableStateOf(false) }
@@ -629,6 +647,140 @@ fun ProfileSetupScreen(
                         color = Color(0xFF94A3B8)
                     )
                 }
+            }
+
+            // Privacy & Data Controls Card
+            ClayCard(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = 28.dp,
+                backgroundColor = GlassCardBackground
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = PhosphorIcons.ShieldCheck,
+                            contentDescription = null,
+                            tint = Primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "Privacy & Data Controls",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = OnSurface,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "Manage AI consent, data export & erasure",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = OnSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(
+                                text = "AI Cloud Processing Consent",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = OnSurface,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = "Send trip prompts to Google Gemini for itinerary generation.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = OnSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = uiState.aiConsentGranted,
+                            onCheckedChange = { viewModel.setAiConsent(it) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = Color(0xFF06B6D4),
+                                uncheckedThumbColor = OnSurfaceVariant,
+                                uncheckedTrackColor = Color(0xFF1E293B)
+                            )
+                        )
+                    }
+
+                    ClayButton(
+                        onClick = {
+                            exportLauncher.launch("nomadcompass_export_${java.time.LocalDate.now()}.json")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = Color(0xFF06B6D4).copy(alpha = 0.16f),
+                        contentColor = Color(0xFF06B6D4)
+                    ) {
+                        Text("Export My Data (JSON)", fontWeight = FontWeight.SemiBold)
+                    }
+
+                    ClayButton(
+                        onClick = { showDeleteAllConfirm = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = Color(0xFFEF4444).copy(alpha = 0.16f),
+                        contentColor = Color(0xFFEF4444)
+                    ) {
+                        Text("Delete All App Data", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+
+            if (showDeleteAllConfirm) {
+                FrostedGlassAlertDialog(
+                    onDismissRequest = { showDeleteAllConfirm = false },
+                    title = {
+                        Text(
+                            text = "Delete All App Data?",
+                            color = OnSurface,
+                            fontWeight = FontWeight.Bold
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = "This permanently erases your local profile, trips, expenses, itinerary events, packing items, attached files, and preferences from this device. This cannot be undone.",
+                            color = OnSurfaceVariant
+                        )
+                    },
+                    confirmButton = {
+                        ClayButton(
+                            onClick = {
+                                viewModel.deleteAllAppData {
+                                    showDeleteAllConfirm = false
+                                    Toast.makeText(
+                                        context,
+                                        "All local app data deleted",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
+                            containerColor = Color(0xFFEF4444),
+                            contentColor = Color.White
+                        ) {
+                            Text("Delete Everything", fontWeight = FontWeight.SemiBold)
+                        }
+                    },
+                    dismissButton = {
+                        androidx.compose.material3.TextButton(
+                            onClick = { showDeleteAllConfirm = false }
+                        ) {
+                            Text("Cancel", color = OnSurfaceVariant)
+                        }
+                    }
+                )
             }
 
             // App Background Wallpaper & Blurriness Card

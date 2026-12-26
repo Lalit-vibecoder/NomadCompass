@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.nomadcompass.data.repository.DataPrivacyManager
 import com.example.nomadcompass.data.repository.EntitlementManager
 import com.example.nomadcompass.data.repository.UserPreferencesRepository
 import com.example.nomadcompass.domain.model.Country
@@ -46,6 +47,7 @@ data class ProfileSetupUiState(
     val travelPreferences: UserTravelPreferences = UserTravelPreferences(),
     val isProUnlocked: Boolean = EntitlementManager.IS_INTRO_PRO_ACTIVE,
     val aiGenerationsUsedToday: Int = 0,
+    val aiConsentGranted: Boolean = false,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
     val errorMessage: String? = null,
@@ -58,6 +60,7 @@ class ProfileSetupViewModel @Inject constructor(
     private val getAllCountriesUseCase: GetAllCountriesUseCase,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val entitlementManager: EntitlementManager,
+    private val dataPrivacyManager: DataPrivacyManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileSetupUiState())
@@ -68,6 +71,7 @@ class ProfileSetupViewModel @Inject constructor(
         loadExistingProfile()
         loadTravelPreferences()
         loadEntitlementState()
+        loadAiConsentState()
     }
 
     private fun loadEntitlementState() {
@@ -258,5 +262,35 @@ class ProfileSetupViewModel @Inject constructor(
 
     fun onSavedHandled() {
         _uiState.value = _uiState.value.copy(isSaved = false)
+    }
+
+    private fun loadAiConsentState() {
+        viewModelScope.launch {
+            userPreferencesRepository.aiConsentFlow.collect { granted ->
+                _uiState.value = _uiState.value.copy(aiConsentGranted = granted)
+            }
+        }
+    }
+
+    fun setAiConsent(granted: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setAiConsent(granted)
+        }
+    }
+
+    fun exportAllData(uri: Uri, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val result = dataPrivacyManager.exportAllDataAsJson(uri)
+            onResult(result.isSuccess)
+        }
+    }
+
+    fun deleteAllAppData(onComplete: () -> Unit) {
+        viewModelScope.launch {
+            val countries = _uiState.value.availableCountries
+            dataPrivacyManager.deleteAllUserData()
+            _uiState.value = ProfileSetupUiState(availableCountries = countries)
+            onComplete()
+        }
     }
 }

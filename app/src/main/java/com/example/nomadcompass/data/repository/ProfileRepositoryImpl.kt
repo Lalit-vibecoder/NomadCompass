@@ -4,6 +4,7 @@ import com.example.nomadcompass.data.local.dao.UserProfileDao
 import com.example.nomadcompass.data.local.entity.UserProfileEntity
 import com.example.nomadcompass.domain.model.UserProfile
 import com.example.nomadcompass.domain.repository.ProfileRepository
+import com.example.nomadcompass.util.PinCryptoHelper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -24,7 +25,7 @@ class ProfileRepositoryImpl @Inject constructor(
                     tempUnit = it.tempUnit,
                     photoUri = it.photoUri,
                     isBiometricEnabled = it.isBiometricEnabled,
-                    accessCode = it.accessCode,
+                    accessCode = PinCryptoHelper.decrypt(it.accessCode),
                     themeMode = it.themeMode,
                     bgPhotoUri = it.bgPhotoUri,
                     bgBlurRadius = it.bgBlurRadius,
@@ -42,7 +43,7 @@ class ProfileRepositoryImpl @Inject constructor(
                 tempUnit = profile.tempUnit,
                 photoUri = profile.photoUri,
                 isBiometricEnabled = profile.isBiometricEnabled,
-                accessCode = profile.accessCode,
+                accessCode = PinCryptoHelper.encrypt(profile.accessCode),
                 themeMode = profile.themeMode,
                 bgPhotoUri = profile.bgPhotoUri,
                 bgBlurRadius = profile.bgBlurRadius,

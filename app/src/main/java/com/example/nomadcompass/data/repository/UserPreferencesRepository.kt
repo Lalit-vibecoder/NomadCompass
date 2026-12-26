@@ -1,8 +1,10 @@
 package com.example.nomadcompass.data.repository
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.nomadcompass.domain.model.DietaryPref
@@ -29,6 +31,23 @@ class UserPreferencesRepository @Inject constructor(
         val DIETARY = stringPreferencesKey("travel_dietary")
         val AI_GENERATIONS_USED_TODAY = intPreferencesKey("ai_generations_used_today")
         val AI_LAST_GENERATION_DATE = stringPreferencesKey("ai_last_generation_date")
+        val AI_CLOUD_CONSENT_GRANTED = booleanPreferencesKey("ai_cloud_consent_granted")
+        val AI_CONSENT_TIMESTAMP_MS = longPreferencesKey("ai_consent_timestamp_ms")
+    }
+
+    val aiConsentFlow: Flow<Boolean> = context.travelPrefsDataStore.data.map { prefs ->
+        prefs[Keys.AI_CLOUD_CONSENT_GRANTED] ?: false
+    }
+
+    suspend fun setAiConsent(granted: Boolean) {
+        context.travelPrefsDataStore.edit { prefs ->
+            prefs[Keys.AI_CLOUD_CONSENT_GRANTED] = granted
+            prefs[Keys.AI_CONSENT_TIMESTAMP_MS] = System.currentTimeMillis()
+        }
+    }
+
+    suspend fun clearAll() {
+        context.travelPrefsDataStore.edit { it.clear() }
     }
 
     val aiQuotaFlow: Flow<Pair<Int, String>> = context.travelPrefsDataStore.data.map { prefs ->

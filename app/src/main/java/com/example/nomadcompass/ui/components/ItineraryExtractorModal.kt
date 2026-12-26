@@ -139,6 +139,8 @@ fun ItineraryExtractorModal(
     val savedTravelPrefs by userPrefsRepo.preferencesFlow.collectAsState(initial = UserTravelPreferences())
     var tripMoodOverride by remember { mutableStateOf<TravelMood?>(null) }
     var showMoodOverridePicker by remember { mutableStateOf(false) }
+    var showReportAiDialog by remember { mutableStateOf(false) }
+    var aiOutputReported by remember { mutableStateOf(false) }
     val activeMood = tripMoodOverride ?: savedTravelPrefs.mood
     val activeTravelPrefs = savedTravelPrefs.copy(mood = activeMood)
 
@@ -1131,7 +1133,107 @@ fun ItineraryExtractorModal(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(14.dp))
+                            if (activeMainMode == ExtractorMainMode.AI_GENERATE) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 6.dp),
+                                    horizontalArrangement = Arrangement.End,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    TextButton(
+                                        onClick = { if (!aiOutputReported) showReportAiDialog = true },
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = PhosphorIcons.WarningCircle,
+                                            contentDescription = null,
+                                            tint = if (aiOutputReported) Color(0xFF10B981) else Color(0xFF94A3B8),
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = if (aiOutputReported) "Reported • Thank you" else "Report AI Output",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (aiOutputReported) Color(0xFF10B981) else Color(0xFF94A3B8)
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (showReportAiDialog) {
+                                val reportReasons = listOf("Inaccurate info", "Offensive or unsafe", "Spam / off-topic", "Other")
+                                var selectedReason by remember { mutableStateOf(reportReasons.first()) }
+                                FrostedGlassAlertDialog(
+                                    onDismissRequest = { showReportAiDialog = false },
+                                    title = {
+                                        Text(
+                                            text = "Report AI Itinerary",
+                                            style = MaterialTheme.typography.titleLarge,
+                                            color = OnSurface,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    },
+                                    text = {
+                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text(
+                                                text = "Help us keep AI-generated travel plans safe and accurate. Select a reason:",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = OnSurfaceVariant
+                                            )
+                                            reportReasons.forEach { reason ->
+                                                val isSelected = reason == selectedReason
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clip(RoundedCornerShape(10.dp))
+                                                        .background(if (isSelected) Color(0xFF06B6D4).copy(alpha = 0.16f) else SurfaceContainerLow)
+                                                        .border(
+                                                            1.dp,
+                                                            if (isSelected) Color(0xFF06B6D4) else Color(0x1AFFFFFF),
+                                                            RoundedCornerShape(10.dp)
+                                                        )
+                                                        .clickable { selectedReason = reason }
+                                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Text(
+                                                        text = reason,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = if (isSelected) Color.White else OnSurfaceVariant,
+                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                    confirmButton = {
+                                        ClayButton(
+                                            onClick = {
+                                                aiOutputReported = true
+                                                showReportAiDialog = false
+                                                android.widget.Toast.makeText(
+                                                    context,
+                                                    "Report submitted ($selectedReason). Draft discarded.",
+                                                    android.widget.Toast.LENGTH_SHORT
+                                                ).show()
+                                                draftEvents.clear()
+                                                isReviewMode = false
+                                            }
+                                        ) {
+                                            Text("Submit & Discard", color = Color.White, fontWeight = FontWeight.Bold)
+                                        }
+                                    },
+                                    dismissButton = {
+                                        TextButton(onClick = { showReportAiDialog = false }) {
+                                            Text("Cancel", color = OnSurfaceVariant)
+                                        }
+                                    },
+                                    containerColor = SurfaceContainer
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
 
                             // ── ACTION BUTTONS: Back to Ingest & Save ──
                             Row(

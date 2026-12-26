@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import com.example.nomadcompass.ui.components.LegalDocType
+import com.example.nomadcompass.ui.components.LegalDocumentDialog
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nomadcompass.ui.components.FrostedGlassDialog
@@ -81,7 +83,7 @@ fun AboutLicensesSection(
 ) {
     val context = LocalContext.current
     var showLegalNotices by remember { mutableStateOf(false) }
-    var showPrivacyPolicy by remember { mutableStateOf(false) }
+    var activeLegalDoc by remember { mutableStateOf<LegalDocType?>(null) }
     var selectedItemForLicense by remember { mutableStateOf<OpenSourceLicenseItem?>(null) }
 
     val licenses = remember { getOpenSourceLicenses() }
@@ -97,12 +99,12 @@ fun AboutLicensesSection(
         // Privacy & Architecture Card
         PrivacyArchitectureCard()
 
-        // Discreet footer links for Privacy Policy & required third-party notices
+        // Discreet footer links for Privacy Policy, Terms of Use & required third-party notices
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = { showPrivacyPolicy = true }) {
+            TextButton(onClick = { activeLegalDoc = LegalDocType.PRIVACY_POLICY }) {
                 Text(
                     text = "Privacy Policy",
                     style = MaterialTheme.typography.labelMedium,
@@ -110,9 +112,17 @@ fun AboutLicensesSection(
                 )
             }
             Text("•", color = OnSurfaceVariant.copy(alpha = 0.4f))
+            TextButton(onClick = { activeLegalDoc = LegalDocType.TERMS_OF_USE }) {
+                Text(
+                    text = "Terms of Use",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Primary
+                )
+            }
+            Text("•", color = OnSurfaceVariant.copy(alpha = 0.4f))
             TextButton(onClick = { showLegalNotices = true }) {
                 Text(
-                    text = "Legal & Third-Party Notices",
+                    text = "Notices",
                     style = MaterialTheme.typography.labelMedium,
                     color = OnSurfaceVariant.copy(alpha = 0.75f)
                 )
@@ -120,70 +130,11 @@ fun AboutLicensesSection(
         }
     }
 
-    if (showPrivacyPolicy) {
-        FrostedGlassDialog(
-            onDismissRequest = { showPrivacyPolicy = false },
-            modifier = Modifier
-                .padding(20.dp)
-                .fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Privacy Policy",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = OnSurface,
-                        fontWeight = FontWeight.Bold
-                    )
-                    IconButton(onClick = { showPrivacyPolicy = false }, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            imageVector = PhosphorIcons.X,
-                            contentDescription = "Close",
-                            tint = OnSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 380.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = """
-                            NomadCompass is designed as a privacy-first, offline-first travel companion.
-
-                            1. Local-Only Storage: Your profile name, preferences, trips, expenses, receipts, documents, notes, itineraries, and packing lists are stored strictly on your device using Android Room and DataStore. NomadCompass operates no user accounts or developer backend servers.
-
-                            2. Biometric & PIN Lock: App Lock uses Android's hardware-backed BiometricPrompt. Biometric data never leaves your device.
-
-                            3. AI Itinerary Features: When you choose to generate or parse an itinerary with AI, your entered destination, dates, travel mood preferences, or pasted text are sent directly to Google's Gemini API to generate your plan. No sensitive financial receipts or unrelated personal files are sent.
-
-                            4. Public Travel APIs: Destination metadata, weather forecasts, currency rates, public holidays, and travel advisories are fetched from public APIs using country codes or capital coordinates—never your personal GPS location.
-
-                            5. No Ads or Trackers: NomadCompass contains zero advertising SDKs and zero third-party analytics trackers.
-
-                            6. Your Control: You can delete individual trips, notes, expenses, or clear app data at any time directly on your device.
-                        """.trimIndent(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceVariant,
-                        lineHeight = 19.sp
-                    )
-                }
-            }
-        }
+    activeLegalDoc?.let { docType ->
+        LegalDocumentDialog(
+            docType = docType,
+            onDismiss = { activeLegalDoc = null }
+        )
     }
 
     if (showLegalNotices) {

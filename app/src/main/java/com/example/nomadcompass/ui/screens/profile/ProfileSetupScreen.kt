@@ -91,6 +91,8 @@ import androidx.compose.ui.res.painterResource
 import com.example.nomadcompass.R
 import com.example.nomadcompass.ui.components.FrostedGlassAlertDialog
 import com.example.nomadcompass.ui.components.GlassPillButton
+import com.example.nomadcompass.ui.components.LegalDocType
+import com.example.nomadcompass.ui.components.LegalDocumentDialog
 import com.example.nomadcompass.ui.theme.SurfaceContainerLowest
 import java.io.File
 
@@ -142,6 +144,7 @@ fun ProfileSetupScreen(
     }
 
     var showDeleteAllConfirm by remember { mutableStateOf(false) }
+    var activeLegalDoc by remember { mutableStateOf<LegalDocType?>(null) }
 
     val currencies = listOf("USD", "EUR", "GBP", "JPY", "AUD", "CAD", "SGD", "BRL", "INR")
     var countryDropdownExpanded by remember { mutableStateOf(false) }
@@ -1123,6 +1126,33 @@ fun ProfileSetupScreen(
                 )
             }
 
+            // Onboarding & Settings Legal Links
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                androidx.compose.material3.TextButton(
+                    onClick = { activeLegalDoc = LegalDocType.PRIVACY_POLICY }
+                ) {
+                    Text(
+                        text = "Privacy Policy",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Primary
+                    )
+                }
+                Text("•", color = OnSurfaceVariant.copy(alpha = 0.5f))
+                androidx.compose.material3.TextButton(
+                    onClick = { activeLegalDoc = LegalDocType.TERMS_OF_USE }
+                ) {
+                    Text(
+                        text = "Terms of Use",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Primary
+                    )
+                }
+            }
+
             // Submit Button with #FF2E63 ActionPrimary styling
             ClayButton(
                 onClick = viewModel::saveProfile,
@@ -1141,6 +1171,13 @@ fun ProfileSetupScreen(
                 )
             }
         }
+    }
+
+    activeLegalDoc?.let { docType ->
+        LegalDocumentDialog(
+            docType = docType,
+            onDismiss = { activeLegalDoc = null }
+        )
     }
 }
 }

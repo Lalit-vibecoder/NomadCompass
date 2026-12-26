@@ -190,9 +190,9 @@ fun ProfileSetupScreen(
                 }
             }
 
-            // Tab Selector: Preferences vs Help & Support vs About & Licenses
+            // Tab Selector: Preferences vs Help & Support vs About
             ClaySlidingTabRow(
-                tabs = listOf("Preferences", "Help & Support", "About & Licenses"),
+                tabs = listOf("Preferences", "Help & Support", "About"),
                 selectedTab = activeTab,
                 onTabSelected = { activeTab = it },
                 fontSize = 11.5.sp,
@@ -205,7 +205,7 @@ fun ProfileSetupScreen(
                         modifier = Modifier.padding(bottom = 32.dp)
                     )
                 }
-                "About & Licenses" -> {
+                "About" -> {
                     AboutLicensesSection(
                         modifier = Modifier.padding(bottom = 32.dp)
                     )

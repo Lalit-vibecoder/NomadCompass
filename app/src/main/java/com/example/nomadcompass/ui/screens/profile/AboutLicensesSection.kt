@@ -80,13 +80,15 @@ fun AboutLicensesSection(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    var showLegalNotices by remember { mutableStateOf(false) }
     var selectedItemForLicense by remember { mutableStateOf<OpenSourceLicenseItem?>(null) }
 
     val licenses = remember { getOpenSourceLicenses() }
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // App Overview & Mission Card
         AppOverviewCard()
@@ -94,51 +96,92 @@ fun AboutLicensesSection(
         // Privacy & Architecture Card
         PrivacyArchitectureCard()
 
-        // Open Source Licenses List Header
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = PhosphorIcons.FileText,
-                    contentDescription = null,
-                    tint = Primary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = "Open Source Acknowledgements",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = OnSurface,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+        // Discreet footer link for legally required third-party notices
+        TextButton(onClick = { showLegalNotices = true }) {
             Text(
-                text = "NomadCompass is proudly built with open-source software. Below are the third-party components, authors, and licenses used in accordance with their terms.",
-                style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceVariant
+                text = "Legal & Third-Party Notices",
+                style = MaterialTheme.typography.labelMedium,
+                color = OnSurfaceVariant.copy(alpha = 0.75f)
             )
         }
+    }
 
-        // License Cards
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+    if (showLegalNotices) {
+        FrostedGlassDialog(
+            onDismissRequest = { showLegalNotices = false },
+            modifier = Modifier
+                .padding(20.dp)
+                .fillMaxWidth()
         ) {
-            licenses.forEach { item ->
-                LicenseCardItem(
-                    item = item,
-                    onViewLicense = { selectedItemForLicense = item }
-                )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Legal & Third-Party Notices",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = OnSurface,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = { showLegalNotices = false }, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            imageVector = PhosphorIcons.X,
+                            contentDescription = "Close",
+                            tint = OnSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 380.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    licenses.forEach { item ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(SurfaceContainerLow)
+                                .clickable { selectedItemForLicense = item }
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = item.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = OnSurface,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = item.copyrightNotice,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = OnSurfaceVariant
+                                )
+                            }
+                            Text(
+                                text = item.licenseType,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Primary,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
             }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
     }
 
     // Modal to view full license text
@@ -807,6 +850,68 @@ private fun getOpenSourceLicenses(): List<OpenSourceLicenseItem> {
                 ANIMATION.
 
                 More details: https://lottiefiles.com/page/license
+            """.trimIndent()
+        ),
+        OpenSourceLicenseItem(
+            name = "Retrofit, OkHttp & Moshi",
+            author = "Square, Inc.",
+            licenseType = "Apache License 2.0",
+            icon = PhosphorIcons.GlobeSimple,
+            description = "Type-safe HTTP client and JSON serialization.",
+            copyrightNotice = "Copyright 2013 Square, Inc.",
+            fullLicenseText = """
+                Apache License, Version 2.0
+
+                Copyright 2013 Square, Inc.
+
+                Licensed under the Apache License, Version 2.0 (the "License");
+                you may not use this file except in compliance with the License.
+                You may obtain a copy of the License at
+
+                    http://www.apache.org/licenses/LICENSE-2.0
+
+                Unless required by applicable law or agreed to in writing, software
+                distributed under the License is distributed on an "AS IS" BASIS,
+                WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+                See the License for the specific language governing permissions and
+                limitations under the License.
+            """.trimIndent()
+        ),
+        OpenSourceLicenseItem(
+            name = "AndroidX, Room, Hilt & ML Kit",
+            author = "The Android Open Source Project & Google LLC",
+            licenseType = "Apache License 2.0",
+            icon = PhosphorIcons.ShieldCheck,
+            description = "Jetpack Compose, Room, DataStore, Hilt DI, and on-device ML Kit.",
+            copyrightNotice = "Copyright The Android Open Source Project / Google LLC",
+            fullLicenseText = """
+                Apache License, Version 2.0
+
+                Licensed under the Apache License, Version 2.0 (the "License");
+                you may not use this file except in compliance with the License.
+                You may obtain a copy of the License at
+
+                    http://www.apache.org/licenses/LICENSE-2.0
+
+                Unless required by applicable law or agreed to in writing, software
+                distributed under the License is distributed on an "AS IS" BASIS,
+                WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+                See the License for the specific language governing permissions and
+                limitations under the License.
+            """.trimIndent()
+        ),
+        OpenSourceLicenseItem(
+            name = "Open-Meteo Weather Data",
+            author = "Open-Meteo",
+            licenseType = "CC BY 4.0",
+            icon = PhosphorIcons.SunDim,
+            description = "Weather forecast data provider.",
+            copyrightNotice = "Weather data by Open-Meteo.com (CC BY 4.0)",
+            fullLicenseText = """
+                Attribution 4.0 International (CC BY 4.0)
+
+                Weather data provided by Open-Meteo.com under CC BY 4.0.
+                https://creativecommons.org/licenses/by/4.0/
             """.trimIndent()
         )
     )

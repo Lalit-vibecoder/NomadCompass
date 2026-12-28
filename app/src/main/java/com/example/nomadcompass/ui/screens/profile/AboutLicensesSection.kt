@@ -161,7 +161,7 @@ fun AboutLicensesSection(
                         color = OnSurface,
                         fontWeight = FontWeight.Bold
                     )
-                    IconButton(onClick = { showLegalNotices = false }, modifier = Modifier.size(32.dp)) {
+                    IconButton(onClick = { showLegalNotices = false }, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = PhosphorIcons.X,
                             contentDescription = "Close",

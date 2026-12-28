@@ -95,16 +95,16 @@ import com.example.nomadcompass.util.extractor.ItineraryCategorizer
 import com.example.nomadcompass.util.extractor.OfflineDocumentExtractor
 import kotlinx.coroutines.launch
 
-private enum class ExtractorMainMode(val title: String, val emoji: String) {
-    AI_GENERATE("AI Generator", "✨"),
-    IMPORT_DOCUMENT("Import Document", "📄")
+private enum class ExtractorMainMode(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    AI_GENERATE("AI Generator", PhosphorIcons.Sparkle),
+    IMPORT_DOCUMENT("Import Document", PhosphorIcons.FileText)
 }
 
-private enum class ExtractorSourceTab(val title: String, val emoji: String) {
-    SCREENSHOT("Screenshot / Photo", "🖼️"),
-    PDF_DOC("PDF Document", "📄"),
-    PASTE_TEXT("Paste Text", "📝"),
-    HTML_FILE("Saved Web / HTML", "🌐")
+private enum class ExtractorSourceTab(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    SCREENSHOT("Screenshot / Photo", PhosphorIcons.FileImage),
+    PDF_DOC("PDF Document", PhosphorIcons.FilePdf),
+    PASTE_TEXT("Paste Text", PhosphorIcons.PencilLine),
+    HTML_FILE("Saved Web / HTML", PhosphorIcons.GlobeSimple)
 }
 
 @dagger.hilt.EntryPoint
@@ -113,11 +113,11 @@ interface AgeAssuranceEntryPoint {
     fun ageAssuranceManager(): AgeAssuranceManager
 }
 
-private enum class ReviewModeTab(val title: String, val emoji: String) {
-    ALL("All Sections", "📑"),
-    FLIGHTS("Flights", "✈️"),
-    ACCOMMODATIONS("Accommodations", "🏨"),
-    PLANS("Plans", "🎯")
+private enum class ReviewModeTab(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    ALL("All Sections", PhosphorIcons.SquaresFour),
+    FLIGHTS("Flights", PhosphorIcons.AirplaneTilt),
+    ACCOMMODATIONS("Accommodations", PhosphorIcons.Bed),
+    PLANS("Plans", PhosphorIcons.Target)
 }
 
 private enum class ReviewDisplayFormat {
@@ -417,12 +417,23 @@ fun ItineraryExtractorModal(
                                             .padding(vertical = 8.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(
-                                            text = "${mode.emoji} ${mode.title}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (isSelected) OnPrimary else OnSurface,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = mode.icon,
+                                                contentDescription = null,
+                                                tint = if (isSelected) OnPrimary else OnSurface,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Text(
+                                                text = mode.title,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (isSelected) OnPrimary else OnSurface,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -877,12 +888,23 @@ fun ItineraryExtractorModal(
                                                         .padding(horizontal = 14.dp, vertical = 8.dp),
                                                     contentAlignment = Alignment.Center
                                                 ) {
-                                                    Text(
-                                                        text = "${tab.emoji} ${tab.title}",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = if (isSelected) OnPrimary else OnSurface,
-                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                                    )
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = tab.icon,
+                                                            contentDescription = null,
+                                                            tint = if (isSelected) OnPrimary else OnSurface,
+                                                            modifier = Modifier.size(14.dp)
+                                                        )
+                                                        Text(
+                                                            text = tab.title,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = if (isSelected) OnPrimary else OnSurface,
+                                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
@@ -1114,28 +1136,19 @@ fun ItineraryExtractorModal(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.Center
                                     ) {
-                                        if (tab == ReviewModeTab.FLIGHTS) {
-                                            Icon(
-                                                imageVector = PhosphorIcons.AirplaneTilt,
-                                                contentDescription = null,
-                                                tint = if (isSelected) OnPrimary else OnSurface,
-                                                modifier = Modifier.size(13.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text(
-                                                text = "${tab.title} ($badgeCount)",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = if (isSelected) OnPrimary else OnSurface,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                            )
-                                        } else {
-                                            Text(
-                                                text = "${tab.emoji} ${tab.title} ($badgeCount)",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = if (isSelected) OnPrimary else OnSurface,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                            )
-                                        }
+                                        Icon(
+                                            imageVector = tab.icon,
+                                            contentDescription = null,
+                                            tint = if (isSelected) OnPrimary else OnSurface,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = "${tab.title} ($badgeCount)",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (isSelected) OnPrimary else OnSurface,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                        )
                                     }
                                     }
                                 }
@@ -1655,7 +1668,7 @@ private fun DraftEventItemCard(
 
                     Spacer(modifier = Modifier.width(6.dp))
 
-                    IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
+                    IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = PhosphorIcons.Trash,
                             contentDescription = "Delete",

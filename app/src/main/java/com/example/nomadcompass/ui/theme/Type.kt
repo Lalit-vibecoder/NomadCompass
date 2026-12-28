@@ -76,14 +76,14 @@ val NomadTypography = Typography(
     labelMedium = TextStyle(
         fontFamily = BeVietnamPro,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
         letterSpacing = 0.01.sp,
     ),
     labelSmall = TextStyle(
         fontFamily = BeVietnamPro,
         fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
+        fontSize = 11.sp,
         lineHeight = 14.sp,
     ),
 )

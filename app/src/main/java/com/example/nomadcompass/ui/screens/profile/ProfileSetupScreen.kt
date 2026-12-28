@@ -196,7 +196,7 @@ fun ProfileSetupScreen(
                 }
                 Column {
                     Text(
-                        text = "Nomad Settings",
+                        text = if (uiState.isExistingProfile) "Nomad Settings" else "Welcome to NomadCompass",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold
@@ -204,21 +204,27 @@ fun ProfileSetupScreen(
                         color = OnSurface
                     )
                     Text(
-                        text = "Profile preferences, security, FAQs, and support",
+                        text = if (uiState.isExistingProfile) {
+                            "Profile preferences, security, FAQs, and support"
+                        } else {
+                            "Set up your travel profile & offline defaults"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = OnSurfaceVariant
                     )
                 }
             }
 
-            // Tab Selector: Preferences vs Help & Support vs About
-            ClaySlidingTabRow(
-                tabs = listOf("Preferences", "Help & Support", "About"),
-                selectedTab = activeTab,
-                onTabSelected = { activeTab = it },
-                fontSize = 11.5.sp,
-                labelProvider = { it }
-            )
+            if (uiState.isExistingProfile) {
+                // Tab Selector: Preferences vs Help & Support vs About
+                ClaySlidingTabRow(
+                    tabs = listOf("Preferences", "Help & Support", "About"),
+                    selectedTab = activeTab,
+                    onTabSelected = { activeTab = it },
+                    fontSize = 11.5.sp,
+                    labelProvider = { it }
+                )
+            }
 
             when (activeTab) {
                 "Help & Support" -> {
@@ -575,6 +581,7 @@ fun ProfileSetupScreen(
                 }
             }
 
+            if (uiState.isExistingProfile) {
             // Plan & AI Usage Card
             ClayCard(
                 modifier = Modifier.fillMaxWidth(),
@@ -827,6 +834,8 @@ fun ProfileSetupScreen(
                     }
                 )
             }
+
+            } // end if (uiState.isExistingProfile)
 
             // App Background Wallpaper & Blurriness Card
             ClayCard(

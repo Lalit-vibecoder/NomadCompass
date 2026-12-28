@@ -62,7 +62,7 @@ fun LegalDocumentDialog(
                     color = OnSurface,
                     fontWeight = FontWeight.Bold
                 )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = PhosphorIcons.X,
                         contentDescription = "Close",

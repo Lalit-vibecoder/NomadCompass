@@ -51,6 +51,7 @@ data class ProfileSetupUiState(
     val aiGenerationsUsedToday: Int = 0,
     val aiConsentGranted: Boolean = false,
     val guardianVpcVerified: Boolean = false,
+    val isExistingProfile: Boolean = false,
     val ageDecision: AgeComplianceDecision = AgeComplianceDecision(
         isMinor = false,
         requiresParentalConsent = false,
@@ -151,7 +152,8 @@ class ProfileSetupViewModel @Inject constructor(
                         accessCode = saved.accessCode,
                         themeMode = saved.themeMode.ifBlank { "DARK" },
                         bgPhotoUri = saved.bgPhotoUri,
-                        bgBlurRadius = saved.bgBlurRadius
+                        bgBlurRadius = saved.bgBlurRadius,
+                        isExistingProfile = true,
                     )
                 }
             }

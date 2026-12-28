@@ -5,14 +5,17 @@ import androidx.compose.ui.graphics.Color
 // ── Midnight & Aurora Color System ──
 
 // Primary Action & Accent Tokens
-val ActionPrimary = Color(0xFFFF2E63) // #FF2E63 for primary action buttons (Save, Add Expense)
+val BrandCyan = Color(0xFF06B6D4)
+val BrandEmerald = Color(0xFF10B981)
+val ActionPrimary = BrandCyan // Signature Cyan primary action token
 val OnActionPrimary = Color(0xFFFFFFFF)
 
 val AuroraCyan = Color(0xFF00ADB5) // #00ADB5 for navigation icons, active toggles, selected tab indicators, blur slider
 val OnAuroraCyan = Color(0xFFFFFFFF)
 
-// Standardized Glassmorphism Card Tokens: rgba(18, 18, 18, 0.5) + rgba(255, 255, 255, 0.1) border
-val GlassCardBackground = Color(0x80121212) // rgba(18, 18, 18, 0.5)
+// Standardized Glassmorphism Card Tokens: #0B121D at 0.85 alpha + rgba(255, 255, 255, 0.1) border
+val GlassDarkSurface = Color(0xD90B121D)
+val GlassCardBackground = GlassDarkSurface
 val GlassCardBorder = Color(0x1AFFFFFF) // rgba(255, 255, 255, 0.1)
 
 // 🌙 Dark Theme: Midnight Slate Base
@@ -53,9 +56,9 @@ val OutlineVariantDark = Color(0x1AFFFFFF)
 // ── Glassmorphic Destination & Card Surface Tokens ──
 val SageCardDark = Color(0x80121212)
 val SageCardSurfaceDark = Color(0x99181818)
-val MossButtonGradientStart = Color(0xFFFF2E63)
-val MossButtonGradientEnd = Color(0xFFD9204F)
-val MossButtonBorder = Color(0x4DFF2E63)
+val MossButtonGradientStart = BrandCyan
+val MossButtonGradientEnd = BrandEmerald
+val MossButtonBorder = Color(0x4D06B6D4)
 
 // ── Common Semantic & Accent Colors ──
 val Error = Color(0xFFEF4444)

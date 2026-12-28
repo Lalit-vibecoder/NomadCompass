@@ -619,7 +619,7 @@ private fun ExpenseLedgerRow(
 
                 IconButton(
                     onClick = onDelete,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = PhosphorIcons.Trash,
@@ -1227,7 +1227,7 @@ private fun LogExpenseBottomSheet(
                                     attachedReceiptPath = null
                                     attachedReceiptName = null
                                 },
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = PhosphorIcons.X,

@@ -22,8 +22,8 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.nomadcompass"
-        minSdk = 31
+        applicationId = "com.nomadcompass.app"
+        minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -36,7 +36,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -110,6 +111,9 @@ dependencies {
 
     // Google Play Age Signals
     implementation(libs.play.age.signals)
+
+    // Baseline Profile Installer
+    implementation(libs.androidx.profileinstaller)
 
     // Lottie Animation
     implementation(libs.lottie.compose)

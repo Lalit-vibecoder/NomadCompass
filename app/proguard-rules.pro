@@ -1,21 +1,19 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Preserve line numbers for Crash/Play Console stack traces
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Kotlin reflection / Moshi DTOs & domain models
+-keep class com.example.nomadcompass.data.remote.dto.** { *; }
+-keep class com.example.nomadcompass.domain.model.** { *; }
+-keepclassmembers class * {
+    @com.squareup.moshi.Json <fields>;
+}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Preserve Retrofit service interfaces
+-keep,allowobfuscation,allowshrinking interface com.example.nomadcompass.data.remote.** { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Google Play Age Signals classes
+-keep class com.google.android.play.agesignals.** { *; }
+
+# pdfbox-android optional JPEG2000 decoder
+-dontwarn com.gemalto.jp2.JP2Decoder

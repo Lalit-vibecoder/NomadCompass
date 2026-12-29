@@ -56,10 +56,24 @@ class DataPrivacyManager @Inject constructor(
 
     suspend fun deleteAllUserData(): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            database.clearAllTables()
+            val db = database.openHelper.writableDatabase
+            database.runInTransaction {
+                listOf(
+                    "trip_attachments",
+                    "expenses",
+                    "packing_items",
+                    "itinerary_events",
+                    "trips",
+                    "user_profile",
+                ).forEach { table ->
+                    db.execSQL("DELETE FROM $table")
+                }
+            }
             userPreferencesRepository.clearAll()
             context.filesDir.listFiles()?.forEach { file ->
-                file.deleteRecursively()
+                if (file.name != "datastore") {
+                    file.deleteRecursively()
+                }
             }
             PackingWidgetProvider.notifyDataChanged(context)
         }

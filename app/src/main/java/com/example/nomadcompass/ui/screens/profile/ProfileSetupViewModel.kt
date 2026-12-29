@@ -36,7 +36,7 @@ enum class SecurityOption {
 
 data class ProfileSetupUiState(
     val fullName: String = "",
-    val homeCountryCca3: String = "USA",
+    val homeCountryCca3: String = "",
     val baseCurrencyCode: String = "USD",
     val tempUnit: String = "C",
     val photoUri: String? = null,
@@ -165,7 +165,7 @@ class ProfileSetupViewModel @Inject constructor(
     }
 
     fun onHomeCountryChanged(cca3: String) {
-        _uiState.value = _uiState.value.copy(homeCountryCca3 = cca3)
+        _uiState.value = _uiState.value.copy(homeCountryCca3 = cca3, errorMessage = null)
     }
 
     fun onBaseCurrencyChanged(code: String) {
@@ -248,6 +248,12 @@ class ProfileSetupViewModel @Inject constructor(
         val name = uiState.value.fullName.trim()
         if (name.isEmpty()) {
             _uiState.value = _uiState.value.copy(errorMessage = "Full name is required")
+            return
+        }
+
+        val country = uiState.value.homeCountryCca3.trim()
+        if (country.isEmpty()) {
+            _uiState.value = _uiState.value.copy(errorMessage = "Home country is required")
             return
         }
 

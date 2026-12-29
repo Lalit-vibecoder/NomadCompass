@@ -336,7 +336,7 @@ fun ProfileSetupScreen(
                     // Full Name Field
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "FULL NAME",
+                            text = "FULL NAME *",
                             style = MaterialTheme.typography.labelSmall,
                             color = OnSurfaceVariant,
                             letterSpacing = 1.sp
@@ -374,13 +374,15 @@ fun ProfileSetupScreen(
                     // Home Country Selection
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "HOME COUNTRY / PASSPORT",
+                            text = "HOME COUNTRY / PASSPORT *",
                             style = MaterialTheme.typography.labelSmall,
                             color = OnSurfaceVariant,
                             letterSpacing = 1.sp
                         )
                         val selectedCountry = uiState.availableCountries.firstOrNull { it.cca3 == uiState.homeCountryCca3 }
-                        val countryDisplayText = selectedCountry?.let { "${it.flagEmoji} ${it.commonName}" } ?: uiState.homeCountryCca3
+                        val hasCountrySelected = uiState.homeCountryCca3.isNotBlank()
+                        val countryDisplayText = selectedCountry?.let { "${it.flagEmoji} ${it.commonName}" }
+                            ?: if (hasCountrySelected) uiState.homeCountryCca3 else "Select your home country"
 
                         Box(modifier = Modifier.fillMaxWidth()) {
                             Row(
@@ -406,7 +408,7 @@ fun ProfileSetupScreen(
                                     Text(
                                         text = countryDisplayText,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = OnSurface,
+                                        color = if (hasCountrySelected) OnSurface else OnSurfaceVariant.copy(alpha = 0.5f),
                                         fontWeight = FontWeight.Medium
                                     )
                                 }

@@ -319,12 +319,19 @@ fun PlannerScreen(
 
             if (uiState.trips.isEmpty()) {
                 item(key = "empty_trips") {
-                    com.example.nomadcompass.ui.components.GlassEmptyStateCard(
-                        illustrationRes = com.example.nomadcompass.R.drawable.illus_trip_planner,
-                        title = "No Trips Planned Yet",
-                        subtitle = "Map out your next destination, dates, and budget to keep your nomad travel organized.",
-                        modifier = Modifier.padding(horizontal = 20.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillParentMaxHeight(0.58f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        com.example.nomadcompass.ui.components.GlassEmptyStateCard(
+                            illustrationRes = com.example.nomadcompass.R.drawable.illus_trip_planner,
+                            title = "No Trips Planned Yet",
+                            subtitle = "Map out your next destination, dates, and budget to keep your nomad travel organized.",
+                            modifier = Modifier.padding(horizontal = 20.dp)
+                        )
+                    }
                 }
             } else {
                 items(

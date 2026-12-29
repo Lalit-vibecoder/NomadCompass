@@ -904,13 +904,20 @@ private fun DocsTabContent(
                             }
                         }
                     } else {
-                        GlassEmptyStateCard(
-                            illustrationRes = com.example.nomadcompass.R.drawable.illus_docs,
-                            title = "Start Building Your Workspace",
-                            subtitle = "Keep visas, tickets, lodging vouchers, and trip notes organized.",
-                            buttonText = "+ Add Document or Note",
-                            onButtonClick = onAddChoiceClick
-                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fillParentMaxHeight(0.75f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            GlassEmptyStateCard(
+                                illustrationRes = com.example.nomadcompass.R.drawable.illus_docs,
+                                title = "Start Building Your Workspace",
+                                subtitle = "Keep visas, tickets, lodging vouchers, and trip notes organized.",
+                                buttonText = "+ Add Document or Note",
+                                onButtonClick = onAddChoiceClick
+                            )
+                        }
                     }
                 }
             } else {
@@ -1146,26 +1153,33 @@ private fun ItineraryTabContent(
             // Timeline Items
             if (itineraryEvents.isEmpty()) {
                 item(key = "empty_itinerary") {
-                    GlassEmptyStateCard(
-                        illustrationRes = com.example.nomadcompass.R.drawable.illus_itinerary,
-                        title = "Your itinerary is empty",
-                        subtitle = "Generate a day-by-day plan with AI or add your own flights, stays, and activities manually.",
-                        buttonText = "✦ Generate Itinerary with AI",
-                        onButtonClick = onOpenExtractor,
-                        footerContent = {
-                            TextButton(
-                                onClick = onAddEventClick,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = "+ Add Event Manually",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = Primary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillParentMaxHeight(0.72f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        GlassEmptyStateCard(
+                            illustrationRes = com.example.nomadcompass.R.drawable.illus_itinerary,
+                            title = "Your itinerary is empty",
+                            subtitle = "Generate a day-by-day plan with AI or add your own flights, stays, and activities manually.",
+                            buttonText = "✦ Generate Itinerary with AI",
+                            onButtonClick = onOpenExtractor,
+                            footerContent = {
+                                TextButton(
+                                    onClick = onAddEventClick,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = "+ Add Event Manually",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Primary,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             } else {
                 itemsIndexed(
@@ -1583,11 +1597,16 @@ private fun PackingTabContent(
         ) {
             if (packingItems.isEmpty()) {
                 item(key = "empty_packing") {
-                    GlassEmptyStateCard(
-                        illustrationRes = com.example.nomadcompass.R.drawable.illus_packing,
-                        title = "Packing List is Empty",
-                        subtitle = "Create lists of your clothing, electronics, toiletries, and essentials so you never leave anything behind."
-                    )
+                    Box(
+                        modifier = Modifier.fillParentMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        GlassEmptyStateCard(
+                            illustrationRes = com.example.nomadcompass.R.drawable.illus_packing,
+                            title = "Packing List is Empty",
+                            subtitle = "Create lists of your clothing, electronics, toiletries, and essentials so you never leave anything behind."
+                        )
+                    }
                 }
             } else {
                 itemsIndexed(

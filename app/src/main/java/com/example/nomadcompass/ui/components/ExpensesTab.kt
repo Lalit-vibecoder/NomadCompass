@@ -197,13 +197,20 @@ fun ExpensesTab(
             // 3. Transactions List or Glassmorphic Empty State
             if (expenses.isEmpty()) {
                 item(key = "empty_expenses") {
-                    GlassEmptyStateCard(
-                        illustrationRes = com.example.nomadcompass.R.drawable.illus_expenses,
-                        title = "No Transactions Yet",
-                        subtitle = "Log your accommodation, food, transport, and other travel costs to stay on budget offline.",
-                        buttonText = "+ Log Your First Expense",
-                        onButtonClick = { isLogSheetOpen = true }
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillParentMaxHeight(0.62f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        GlassEmptyStateCard(
+                            illustrationRes = com.example.nomadcompass.R.drawable.illus_expenses,
+                            title = "No Transactions Yet",
+                            subtitle = "Log your accommodation, food, transport, and other travel costs to stay on budget offline.",
+                            buttonText = "+ Log Your First Expense",
+                            onButtonClick = { isLogSheetOpen = true }
+                        )
+                    }
                 }
             } else {
                 items(expenses, key = { it.id }) { expense ->

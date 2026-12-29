@@ -509,11 +509,12 @@ private fun ExpenseLedgerRow(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = expense.title,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
                             color = OnSurface,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         if (expense.isUnconverted) {
                             Spacer(modifier = Modifier.width(6.dp))
@@ -528,13 +529,15 @@ private fun ExpenseLedgerRow(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color(0xFFFFB74D),
                                     fontSize = 8.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
 
                     // Date & Category & Payment Method Badges
                     Row(
@@ -545,7 +548,9 @@ private fun ExpenseLedgerRow(
                             text = formatDate(expense.date),
                             style = MaterialTheme.typography.labelSmall,
                             color = OnSurfaceVariant,
-                            fontSize = 11.sp
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         Text(
                             text = "•",
@@ -555,6 +560,7 @@ private fun ExpenseLedgerRow(
                         // Payment Method Badge
                         Box(
                             modifier = Modifier
+                                .weight(1f, fill = false)
                                 .clip(RoundedCornerShape(4.dp))
                                 .background(Primary.copy(alpha = 0.10f))
                                 .padding(horizontal = 5.dp, vertical = 1.dp)
@@ -563,7 +569,10 @@ private fun ExpenseLedgerRow(
                                 text = expense.paymentMethod,
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                 color = Primary,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                softWrap = false
                             )
                         }
 
@@ -603,23 +612,25 @@ private fun ExpenseLedgerRow(
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "${formatNumber(expense.amountLocal)} ${expense.currencyCode}",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
                         color = OnSurface,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Text(
                         text = "~${formatAmount(expense.amountHome, homeCurrencyCode)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = Primary,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 
-                Spacer(modifier = Modifier.width(4.dp))
-
                 IconButton(
                     onClick = onDelete,
-                    modifier = Modifier.size(48.dp)
+                    modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
                         imageVector = PhosphorIcons.Trash,

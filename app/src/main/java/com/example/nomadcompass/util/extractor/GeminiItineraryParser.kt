@@ -7,22 +7,44 @@ import com.example.nomadcompass.domain.model.UserTravelPreferences
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.generationConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.TimeUnit
+import kotlin.random.Random
 
 /**
- * AI-powered Itinerary Extractor using Google Gemini API.
- * Uses BuildConfig.GEMINI_API_KEY loaded securely from local.properties.
+ * AI-powered Itinerary Extractor using Google Gemini API (via Cloudflare Worker proxy when
+ * GEMINI_PROXY_URL is configured, or local GEMINI_API_KEY for development).
  */
 object GeminiItineraryParser {
 
+    private val proxyClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(35, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private fun isProxyConfigured(): Boolean =
+        BuildConfig.GEMINI_PROXY_URL.isNotBlank() &&
+            BuildConfig.GEMINI_PROXY_URL.startsWith("https://", ignoreCase = true)
+
     /**
-     * Checks if the Gemini API key has been configured in local.properties.
+     * Checks if either the secure proxy URL or a local Gemini API key is configured.
      */
     fun isApiKeyConfigured(): Boolean {
-        return BuildConfig.GEMINI_API_KEY.isNotBlank() && 
-               !BuildConfig.GEMINI_API_KEY.contains("YOUR_GEMINI_API_KEY", ignoreCase = true)
+        return isProxyConfigured() || (
+            BuildConfig.GEMINI_API_KEY.isNotBlank() &&
+                !BuildConfig.GEMINI_API_KEY.contains("YOUR_GEMINI_API_KEY", ignoreCase = true)
+            )
     }
 
     /**
@@ -158,6 +180,10 @@ object GeminiItineraryParser {
         prompt: String,
         temperature: Float
     ): String {
+        if (isProxyConfigured()) {
+            return generateViaProxy(prompt, temperature)
+        }
+
         val modelCandidates = listOf(
             "gemini-3.5-flash-lite",
             "gemini-flash-latest",
@@ -167,25 +193,88 @@ object GeminiItineraryParser {
         var lastException: Exception? = null
 
         for (modelName in modelCandidates) {
-            try {
-                val generativeModel = GenerativeModel(
-                    modelName = modelName,
-                    apiKey = BuildConfig.GEMINI_API_KEY,
-                    generationConfig = generationConfig {
-                        responseMimeType = "application/json"
-                        this.temperature = temperature
+            for (attempt in 0 until 2) {
+                try {
+                    val generativeModel = GenerativeModel(
+                        modelName = modelName,
+                        apiKey = BuildConfig.GEMINI_API_KEY,
+                        generationConfig = generationConfig {
+                            responseMimeType = "application/json"
+                            this.temperature = temperature
+                        }
+                    )
+                    val response = withTimeout(25_000L) {
+                        generativeModel.generateContent(prompt)
                     }
-                )
-                val response = generativeModel.generateContent(prompt)
-                val text = response.text?.trim()
-                if (!text.isNullOrBlank()) {
-                    return text
+                    val text = response.text?.trim()
+                    if (!text.isNullOrBlank()) {
+                        return text
+                    }
+                } catch (e: Exception) {
+                    lastException = e
+                    if (isFatalClientError(e)) {
+                        throw e
+                    }
                 }
-            } catch (e: Exception) {
-                lastException = e
+                if (attempt == 0) {
+                    delay(800L + Random.nextLong(400L))
+                }
             }
         }
-        throw lastException ?: IllegalStateException("Unable to generate response from Gemini AI models.")
+        throw IllegalStateException(
+            "AI servers are busy right now. Please try again in a moment.",
+            lastException
+        )
+    }
+
+    private suspend fun generateViaProxy(
+        prompt: String,
+        temperature: Float
+    ): String {
+        val payload = JSONObject()
+            .put("prompt", prompt)
+            .put("temperature", temperature.toDouble())
+            .toString()
+        val mediaType = "application/json; charset=utf-8".toMediaType()
+        var lastException: Exception? = null
+
+        for (attempt in 0 until 3) {
+            try {
+                val request = Request.Builder()
+                    .url(BuildConfig.GEMINI_PROXY_URL.trim())
+                    .post(payload.toRequestBody(mediaType))
+                    .build()
+
+                proxyClient.newCall(request).execute().use { resp ->
+                    val bodyStr = resp.body?.string().orEmpty()
+                    if (resp.isSuccessful) {
+                        val text = JSONObject(bodyStr).optString("text", "").trim()
+                        if (text.isNotBlank()) return text
+                    } else if (resp.code in listOf(400, 401, 403)) {
+                        throw IllegalStateException("AI request rejected (${resp.code}).")
+                    } else {
+                        lastException = IllegalStateException("AI proxy error (${resp.code})")
+                    }
+                }
+            } catch (e: Exception) {
+                if (e is IllegalStateException && e.message?.startsWith("AI request rejected") == true) {
+                    throw e
+                }
+                lastException = e
+            }
+            if (attempt < 2) {
+                delay((800L shl attempt) + Random.nextLong(400L))
+            }
+        }
+        throw IllegalStateException(
+            "AI servers are busy right now. Please try again in a moment.",
+            lastException
+        )
+    }
+
+    private fun isFatalClientError(e: Exception): Boolean {
+        val msg = e.message?.lowercase().orEmpty()
+        return "api key" in msg || "permission denied" in msg || "401" in msg || "403" in msg || "400" in msg
     }
 
     private fun parseJsonToDraftEvents(jsonText: String, rawText: String): List<DraftItineraryEvent> {

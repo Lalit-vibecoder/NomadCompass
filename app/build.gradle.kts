@@ -15,6 +15,7 @@ val localProperties = Properties().apply {
     }
 }
 val geminiApiKey: String = localProperties.getProperty("GEMINI_API_KEY") ?: ""
+val geminiProxyUrl: String = localProperties.getProperty("GEMINI_PROXY_URL") ?: ""
 
 android {
     namespace = "com.example.nomadcompass"
@@ -30,6 +31,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
+        buildConfigField("String", "GEMINI_PROXY_URL", "\"$geminiProxyUrl\"")
     }
 
     buildTypes {

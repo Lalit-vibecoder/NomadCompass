@@ -4,6 +4,10 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,6 +97,7 @@ import com.example.nomadcompass.util.extractor.CategorizedItineraryText
 import com.example.nomadcompass.util.extractor.GeminiItineraryParser
 import com.example.nomadcompass.util.extractor.ItineraryCategorizer
 import com.example.nomadcompass.util.extractor.OfflineDocumentExtractor
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private enum class ExtractorMainMode(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
@@ -124,6 +129,27 @@ private enum class ReviewDisplayFormat {
     EDITABLE_TEXT,
     STRUCTURED_CARDS
 }
+
+private val ITINERARY_LOADING_MESSAGES = listOf(
+    "Packing your curiosity—mapping out the best spots for your trip…",
+    "Scanning hidden gems, local cafés, and sunset viewpoints…",
+    "Tracing the smartest routes so you spend less time in transit…",
+    "Matching your travel vibe with unforgettable local experiences…",
+    "Checking the compass—aligning mornings, meals, and golden hours…",
+    "Finding the street food stalls locals actually line up for…",
+    "Plotting a balanced rhythm of must-sees and unhurried detours…",
+    "Turning scattered travel ideas into a smooth day-by-day flow…",
+    "Scouting neighborhood favorites off the usual tourist trail…",
+    "Balancing bucket-list icons with breathing room to wander…",
+    "Curating cozy coffee stops, scenic walks, and evening highlights…",
+    "Organizing your days so every neighborhood connects effortlessly…",
+    "Polishing your offline-ready adventure—almost ready for takeoff…",
+    "Handpicking stops that fit your pace, budget, and appetite…",
+    "Mapping morning views, afternoon discoveries, and night markets…",
+    "Stitching together culture, flavor, and scenic shortcuts…",
+    "Leaving room for serendipity while locking in the essentials…",
+    "Charting your next chapter—just putting the final pins on the map…"
+)
 
 @Composable
 fun ItineraryExtractorModal(
@@ -1493,6 +1519,31 @@ fun ItineraryExtractorModal(
                 val composition by rememberLottieComposition(
                     LottieCompositionSpec.RawRes(R.raw.ai_itinerary_loading)
                 )
+                val shuffledMessages = remember(isExtracting) { ITINERARY_LOADING_MESSAGES.shuffled() }
+                var msgIndex by remember(isExtracting) { androidx.compose.runtime.mutableIntStateOf(0) }
+                var isBlurringOut by remember { mutableStateOf(false) }
+
+                androidx.compose.runtime.LaunchedEffect(isExtracting) {
+                    while (isExtracting) {
+                        delay(5000L)
+                        isBlurringOut = true
+                        delay(240L)
+                        msgIndex = (msgIndex + 1) % shuffledMessages.size
+                        isBlurringOut = false
+                    }
+                }
+
+                val textBlur by animateDpAsState(
+                    targetValue = if (isBlurringOut) 8.dp else 0.dp,
+                    animationSpec = tween(durationMillis = 240),
+                    label = "loadingMsgBlur"
+                )
+                val textAlpha by animateFloatAsState(
+                    targetValue = if (isBlurringOut) 0f else 1f,
+                    animationSpec = tween(durationMillis = 240),
+                    label = "loadingMsgAlpha"
+                )
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -1517,11 +1568,14 @@ fun ItineraryExtractorModal(
                                 .height(72.dp)
                         )
                         Text(
-                            text = statusMessage ?: "Generating itinerary...",
+                            text = shuffledMessages[msgIndex],
                             style = MaterialTheme.typography.titleSmall,
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier
+                                .then(if (textBlur > 0.dp) Modifier.blur(textBlur) else Modifier)
+                                .alpha(textAlpha)
                         )
                     }
                 }
